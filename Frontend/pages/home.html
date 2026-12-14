@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Home · Neighborhoodly</title>
+  <meta name="description" content="Ratings and key information for neighborhoods around Kızılay, Ankara.">
+
+  <link rel="stylesheet" href="../css/variables.css">
+  <link rel="stylesheet" href="../css/main.css">
+  <link rel="stylesheet" href="../css/layout.css">
+  <link rel="stylesheet" href="../css/components.css">
+  <link rel="stylesheet" href="../css/pages/home.css">
+  <link rel="stylesheet" href="../css/resposive.css">
+
+  <script type="module" src="../js/main.js"></script>
+  <script type="module" src="../js/pages/home.js"></script>
+</head>
+<body>
+  <div data-topbar></div>
+
+  <main class="page">
+    <div class="container">
+      <header class="page-header home-header">
+        <div>
+          <h1 class="page-header__title">Discover your neighborhood</h1>
+          <p class="page-header__subtitle">Ratings and key information for neighborhoods around Kızılay, Ankara.</p>
+        </div>
+
+        <div class="field">
+          <label class="field__label" for="neighborhood-select">Choose a neighborhood</label>
+          <select id="neighborhood-select" class="select" disabled>
+            <option>Loading…</option>
+          </select>
+        </div>
+      </header>
+
+      <section aria-label="Selected neighborhood">
+        <p id="neighborhood-status" class="status" role="status">Loading neighborhood…</p>
+
+        <article id="neighborhood-card" class="card neighborhood-card" hidden>
+          <div>
+            <p class="neighborhood-card__location" data-field="location"></p>
+            <h2 class="neighborhood-card__name" data-field="name"></h2>
+            <p class="neighborhood-card__description" data-field="description"></p>
+            <dl class="stat">
+              <dt class="stat__label">Population</dt>
+              <dd class="stat__value" data-field="population"></dd>
+            </dl>
+          </div>
+
+          <div class="neighborhood-card__rating">
+            <div class="rating-badge" data-field="ratingBadge">
+              <p class="rating-badge__score">
+                <span class="rating-badge__value" data-field="overallRating"></span>
+                <span class="rating-badge__scale">/ 5</span>
+              </p>
+              <p class="rating-badge__level" data-field="ratingLevel"></p>
+            </div>
+            <p class="neighborhood-card__rating-label">Overall rating</p>
+            <p class="neighborhood-card__rating-note">Average of safety, cleanliness, facilities, transportation and environment.</p>
+          </div>
+        </article>
+      </section>
+    </div>
+  </main>
+</body>
+</html>
