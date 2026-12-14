@@ -1,0 +1,43 @@
+import { API_BASE_URL, USE_MOCK_API, MOCK_DELAY_MS } from '../config.js';
+
+export class ApiError extends Error {
+  constructor(message, status) {
+    super(message);
+    this.name = 'ApiError';
+    this.status = status;
+  }
+}
+
+function wait(ms) {
+  return new Promise((resolve) => setTimeout(resolve, ms));
+}
+
+async function request(method, path, { body, mock } = {}) {
+  if (USE_MOCK_API) {
+    if (!mock) {
+      throw new ApiError(`No mock data defined for ${method} ${path}`, 501);
+    }
+    await wait(MOCK_DELAY_MS);
+    // Copy so callers cannot modify the shared mock data.
+    return structuredClone(await mock(body));
+  }
+
+  const response = await fetch(`${API_BASE_URL}${path}`, {
+    method,
+    headers: body ? { 'Content-Type': 'application/json' } : undefined,
+    body: body ? JSON.stringify(body) : undefined,
+  });
+
+  if (!response.ok) {
+    throw new ApiError(`Request failed: ${method} ${path}`, response.status);
+  }
+
+  return response.status === 204 ? null : response.json();
+}
+
+export const apiClient = {
+  get: (path, options) => request('GET', path, options),
+  post: (path, options) => request('POST', path, options),
+  put: (path, options) => request('PUT', path, options),
+  delete: (path, options) => request('DELETE', path, options),
+};
