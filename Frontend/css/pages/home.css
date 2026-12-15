@@ -68,3 +68,7 @@
   font-size: var(--font-size-xs);
   color: var(--color-text-muted);
 }
+
+.neighborhood-card .demo-note {
+  grid-column: 1 / -1;
+}

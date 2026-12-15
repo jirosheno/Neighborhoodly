@@ -62,7 +62,6 @@
 .demo-note {
   max-width: none;
   padding: var(--space-2) var(--space-3);
-  border-left: 3px solid var(--color-accent);
   background-color: var(--color-bg);
   font-size: var(--font-size-sm);
   color: var(--color-text-muted);
