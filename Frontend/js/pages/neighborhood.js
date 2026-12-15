@@ -63,6 +63,22 @@ function renderSummary(neighborhood) {
   fields.ratingBadge.className = `rating-badge rating-badge--${level.key}`;
 }
 
+function describeCriteria(ratings, rating) {
+  // Several criteria can share the same rating, so all of them are listed.
+  const labels = RATING_CRITERIA.filter((key) => ratings[key] === rating).map((key) => CRITERIA_INFO[key].label);
+  return `${labels.join(', ')} (${formatRating(rating)})`;
+}
+
+function renderHighlights(ratings) {
+  const values = RATING_CRITERIA.map((key) => ratings[key]);
+  const highest = Math.max(...values);
+  const lowest = Math.min(...values);
+
+  fields.highlights.hidden = highest === lowest;
+  fields.strongest.textContent = describeCriteria(ratings, highest);
+  fields.weakest.textContent = describeCriteria(ratings, lowest);
+}
+
 function createCriterionItem(key, rating) {
   const { label, description } = CRITERIA_INFO[key];
   const level = getRatingLevel(rating);
@@ -96,6 +112,7 @@ async function loadNeighborhood(id) {
       return;
     }
     renderSummary(neighborhood);
+    renderHighlights(neighborhood.ratings);
     renderCriteria(neighborhood.ratings);
     document.title = `${neighborhood.name} quality details · Neighborhoodly`;
     statusElement.hidden = true;

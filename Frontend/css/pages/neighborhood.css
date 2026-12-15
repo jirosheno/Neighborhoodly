@@ -50,6 +50,20 @@
   font-weight: var(--font-weight-semibold);
 }
 
+.details-highlights {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-5);
+  flex-basis: 100%;
+  padding-top: var(--space-5);
+  border-top: var(--border-width) solid var(--color-border);
+}
+
+.details-highlights__value {
+  font-size: var(--font-size-lg);
+  font-weight: var(--font-weight-semibold);
+}
+
 .details-summary .demo-note {
   flex-basis: 100%;
 }
