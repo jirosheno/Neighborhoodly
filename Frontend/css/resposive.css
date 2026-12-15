@@ -19,12 +19,14 @@
     padding: var(--space-5);
   }
 
-  .home-header {
+  .home-header,
+  .details-header {
     flex-direction: column;
     align-items: stretch;
   }
 
-  .home-header .select {
+  .home-header .select,
+  .details-header .select {
     width: 100%;
     min-width: 0;
   }
@@ -44,6 +46,28 @@
     padding-top: var(--space-5);
     border-left: none;
     border-top: var(--border-width) solid var(--color-border);
+  }
+
+  .details-summary__name {
+    font-size: var(--font-size-xl);
+  }
+
+  .criteria-list {
+    padding-block: 0;
+  }
+
+  .criterion {
+    grid-template-columns: 1fr auto;
+    gap: var(--space-3);
+  }
+
+  .criterion__info,
+  .criterion__track {
+    grid-column: 1 / -1;
+  }
+
+  .criterion__level {
+    min-width: 4rem;
   }
 }
 

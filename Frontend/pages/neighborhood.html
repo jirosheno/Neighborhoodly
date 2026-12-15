@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Quality details · Neighborhoodly</title>
+  <meta name="description" content="Detailed quality ratings for neighborhoods around Kızılay, Ankara.">
+
+  <link rel="stylesheet" href="../css/variables.css">
+  <link rel="stylesheet" href="../css/main.css">
+  <link rel="stylesheet" href="../css/layout.css">
+  <link rel="stylesheet" href="../css/components.css">
+  <link rel="stylesheet" href="../css/pages/neighborhood.css">
+  <link rel="stylesheet" href="../css/resposive.css">
+
+  <script type="module" src="../js/main.js"></script>
+  <script type="module" src="../js/pages/neighborhood.js"></script>
+</head>
+<body>
+  <div data-topbar></div>
+
+  <main class="page">
+    <div class="container">
+      <header class="page-header details-header">
+        <div>
+          <h1 class="page-header__title">Neighborhood quality details</h1>
+          <p class="page-header__subtitle">See how a neighborhood scores on each quality criterion.</p>
+        </div>
+
+        <div class="field">
+          <label class="field__label" for="neighborhood-select">Choose a neighborhood</label>
+          <select id="neighborhood-select" class="select" disabled>
+            <option>Loading…</option>
+          </select>
+        </div>
+      </header>
+
+      <p id="details-status" class="status" role="status">Loading neighborhood…</p>
+
+      <div id="details-content" class="details-content" hidden>
+        <section class="section card details-summary" aria-label="Selected neighborhood">
+          <div>
+            <p class="details-summary__location" data-field="location"></p>
+            <h2 class="details-summary__name" data-field="name"></h2>
+          </div>
+
+          <div class="details-summary__rating">
+            <p class="details-summary__rating-label">Overall rating</p>
+            <div class="rating-badge" data-field="ratingBadge">
+              <p class="rating-badge__score">
+                <span class="rating-badge__value" data-field="overallRating"></span>
+                <span class="rating-badge__scale">/ 5</span>
+              </p>
+              <p class="rating-badge__level" data-field="ratingLevel"></p>
+            </div>
+          </div>
+
+          <dl class="details-highlights" data-field="highlights">
+            <div>
+              <dt class="stat__label">Strongest</dt>
+              <dd class="details-highlights__value" data-field="strongest"></dd>
+            </div>
+            <div>
+              <dt class="stat__label">Weakest</dt>
+              <dd class="details-highlights__value" data-field="weakest"></dd>
+            </div>
+          </dl>
+
+          <p class="demo-note">Ratings are based on demo data and are not official measurements.</p>
+        </section>
+
+        <section class="section" aria-labelledby="criteria-title">
+          <h2 id="criteria-title" class="section__title">Ratings by criterion</h2>
+          <ul id="criteria-list" class="card criteria-list"></ul>
+        </section>
+      </div>
+    </div>
+  </main>
+
+  <template id="criterion-template">
+    <li class="criterion">
+      <div class="criterion__info">
+        <h3 class="criterion__name"></h3>
+        <p class="criterion__description"></p>
+      </div>
+      <div class="criterion__track" aria-hidden="true">
+        <div class="criterion__fill"></div>
+      </div>
+      <p class="criterion__score"><span class="criterion__value"></span> / 5</p>
+      <p class="criterion__level"></p>
+    </li>
+  </template>
+</body>
+</html>
