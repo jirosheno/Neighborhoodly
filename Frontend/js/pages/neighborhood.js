@@ -1,11 +1,38 @@
 import { getNeighborhoods, getNeighborhoodById } from '../api/neighborhood-api.js';
 import { DEFAULT_NEIGHBORHOOD_ID } from '../config.js';
-import { calculateOverallRating, getRatingLevel } from '../utils/helpers.js';
+import { RATING_CRITERIA, calculateOverallRating, getRatingLevel } from '../utils/helpers.js';
 import { formatRating } from '../utils/formatters.js';
+
+const MAX_RATING = 5;
+
+const CRITERIA_INFO = {
+  safety: {
+    label: 'Safety',
+    description: 'How safe the streets feel, including lighting and traffic.',
+  },
+  cleanliness: {
+    label: 'Cleanliness',
+    description: 'Waste collection and the upkeep of streets and public areas.',
+  },
+  facilities: {
+    label: 'Facilities and services',
+    description: 'Access to schools, healthcare, shops and public services.',
+  },
+  transportation: {
+    label: 'Transportation',
+    description: 'Public transport connections and ease of getting around.',
+  },
+  environment: {
+    label: 'Environment',
+    description: 'Green areas, air quality and noise levels.',
+  },
+};
 
 const select = document.getElementById('neighborhood-select');
 const statusElement = document.getElementById('details-status');
 const content = document.getElementById('details-content');
+const criteriaList = document.getElementById('criteria-list');
+const criterionTemplate = document.getElementById('criterion-template');
 const fields = Object.fromEntries(
   [...content.querySelectorAll('[data-field]')].map((element) => [element.dataset.field, element]),
 );
@@ -36,6 +63,24 @@ function renderSummary(neighborhood) {
   fields.ratingBadge.className = `rating-badge rating-badge--${level.key}`;
 }
 
+function createCriterionItem(key, rating) {
+  const { label, description } = CRITERIA_INFO[key];
+  const level = getRatingLevel(rating);
+  const item = criterionTemplate.content.firstElementChild.cloneNode(true);
+
+  item.classList.add(`criterion--${level.key}`);
+  item.querySelector('.criterion__name').textContent = label;
+  item.querySelector('.criterion__description').textContent = description;
+  item.querySelector('.criterion__fill').style.width = `${(rating / MAX_RATING) * 100}%`;
+  item.querySelector('.criterion__value').textContent = formatRating(rating);
+  item.querySelector('.criterion__level').textContent = level.label;
+  return item;
+}
+
+function renderCriteria(ratings) {
+  criteriaList.replaceChildren(...RATING_CRITERIA.map((key) => createCriterionItem(key, ratings[key])));
+}
+
 async function loadNeighborhood(id) {
   const requestId = ++latestRequestId;
 
@@ -51,6 +96,7 @@ async function loadNeighborhood(id) {
       return;
     }
     renderSummary(neighborhood);
+    renderCriteria(neighborhood.ratings);
     document.title = `${neighborhood.name} quality details · Neighborhoodly`;
     statusElement.hidden = true;
     content.hidden = false;

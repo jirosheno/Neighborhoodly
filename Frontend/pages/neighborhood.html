@@ -38,7 +38,7 @@
       <p id="details-status" class="status" role="status">Loading neighborhood…</p>
 
       <div id="details-content" class="details-content" hidden>
-        <section class="card details-summary" aria-label="Selected neighborhood">
+        <section class="section card details-summary" aria-label="Selected neighborhood">
           <div>
             <p class="details-summary__location" data-field="location"></p>
             <h2 class="details-summary__name" data-field="name"></h2>
@@ -57,8 +57,27 @@
 
           <p class="demo-note">Ratings are based on demo data and are not official measurements.</p>
         </section>
+
+        <section class="section" aria-labelledby="criteria-title">
+          <h2 id="criteria-title" class="section__title">Ratings by criterion</h2>
+          <ul id="criteria-list" class="card criteria-list"></ul>
+        </section>
       </div>
     </div>
   </main>
+
+  <template id="criterion-template">
+    <li class="criterion">
+      <div>
+        <h3 class="criterion__name"></h3>
+        <p class="criterion__description"></p>
+      </div>
+      <div class="criterion__track" aria-hidden="true">
+        <div class="criterion__fill"></div>
+      </div>
+      <p class="criterion__score"><span class="criterion__value"></span> / 5</p>
+      <p class="criterion__level"></p>
+    </li>
+  </template>
 </body>
 </html>
