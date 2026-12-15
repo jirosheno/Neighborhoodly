@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Quality details · Neighborhoodly</title>
+  <meta name="description" content="Detailed quality ratings for neighborhoods around Kızılay, Ankara.">
+
+  <link rel="stylesheet" href="../css/variables.css">
+  <link rel="stylesheet" href="../css/main.css">
+  <link rel="stylesheet" href="../css/layout.css">
+  <link rel="stylesheet" href="../css/components.css">
+  <link rel="stylesheet" href="../css/pages/neighborhood.css">
+  <link rel="stylesheet" href="../css/resposive.css">
+
+  <script type="module" src="../js/main.js"></script>
+  <script type="module" src="../js/pages/neighborhood.js"></script>
+</head>
+<body>
+  <div data-topbar></div>
+
+  <main class="page">
+    <div class="container">
+      <header class="page-header details-header">
+        <div>
+          <h1 class="page-header__title">Neighborhood quality details</h1>
+          <p class="page-header__subtitle">See how a neighborhood scores on each quality criterion.</p>
+        </div>
+
+        <div class="field">
+          <label class="field__label" for="neighborhood-select">Choose a neighborhood</label>
+          <select id="neighborhood-select" class="select" disabled>
+            <option>Loading…</option>
+          </select>
+        </div>
+      </header>
+
+      <p id="details-status" class="status" role="status">Loading neighborhood…</p>
+
+      <div id="details-content" class="details-content" hidden>
+        <section class="card details-summary" aria-label="Selected neighborhood">
+          <div>
+            <p class="details-summary__location" data-field="location"></p>
+            <h2 class="details-summary__name" data-field="name"></h2>
+          </div>
+
+          <div class="details-summary__rating">
+            <p class="details-summary__rating-label">Overall rating</p>
+            <div class="rating-badge" data-field="ratingBadge">
+              <p class="rating-badge__score">
+                <span class="rating-badge__value" data-field="overallRating"></span>
+                <span class="rating-badge__scale">/ 5</span>
+              </p>
+              <p class="rating-badge__level" data-field="ratingLevel"></p>
+            </div>
+          </div>
+
+          <p class="demo-note">Ratings are based on demo data and are not official measurements.</p>
+        </section>
+      </div>
+    </div>
+  </main>
+</body>
+</html>

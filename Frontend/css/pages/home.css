@@ -42,6 +42,12 @@
   color: var(--color-text-muted);
 }
 
+.neighborhood-card__link {
+  display: inline-block;
+  margin-top: var(--space-5);
+  font-weight: var(--font-weight-semibold);
+}
+
 .neighborhood-card__rating {
   display: flex;
   flex-direction: column;

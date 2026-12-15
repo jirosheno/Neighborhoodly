@@ -36,6 +36,7 @@ function renderNeighborhood(neighborhood) {
   fields.overallRating.textContent = formatRating(overallRating);
   fields.ratingLevel.textContent = level.label;
   fields.ratingBadge.className = `rating-badge rating-badge--${level.key}`;
+  fields.detailsLink.href = `neighborhood.html?id=${encodeURIComponent(neighborhood.id)}`;
 
   statusElement.hidden = true;
   card.hidden = false;
