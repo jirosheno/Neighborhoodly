@@ -1,4 +1,5 @@
 import { getNeighborhoods, getNeighborhoodById } from '../api/neighborhood-api.js';
+import { createFacilitiesSection } from '../components/facilities-section.js';
 import { DEFAULT_NEIGHBORHOOD_ID } from '../config.js';
 import { RATING_CRITERIA, calculateOverallRating, getRatingLevel } from '../utils/helpers.js';
 import { formatRating } from '../utils/formatters.js';
@@ -36,6 +37,7 @@ const criterionTemplate = document.getElementById('criterion-template');
 const fields = Object.fromEntries(
   [...content.querySelectorAll('[data-field]')].map((element) => [element.dataset.field, element]),
 );
+const facilitiesSection = createFacilitiesSection(document.getElementById('facilities'));
 
 // Ignores responses that arrive after the user has already picked another neighborhood.
 let latestRequestId = 0;
@@ -105,6 +107,9 @@ async function loadNeighborhood(id) {
   } else {
     setContentLoading(true);
   }
+
+  // Loaded separately so the ratings stay visible if the facilities fail.
+  facilitiesSection.load(id);
 
   try {
     const neighborhood = await getNeighborhoodById(id);

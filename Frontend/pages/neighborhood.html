@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Quality details · Neighborhoodly</title>
-  <meta name="description" content="Detailed quality ratings for neighborhoods around Kızılay, Ankara.">
+  <meta name="description" content="Detailed quality ratings, facilities and services for neighborhoods around Kızılay, Ankara.">
 
   <link rel="stylesheet" href="../css/variables.css">
   <link rel="stylesheet" href="../css/main.css">
@@ -24,7 +24,7 @@
       <header class="page-header details-header">
         <div>
           <h1 class="page-header__title">Neighborhood quality details</h1>
-          <p class="page-header__subtitle">See how a neighborhood scores on each quality criterion.</p>
+          <p class="page-header__subtitle">See how a neighborhood scores on each quality criterion and which facilities it offers.</p>
         </div>
 
         <div class="field">
@@ -40,7 +40,7 @@
       <div id="details-content" class="details-content" hidden>
         <section class="section card details-summary" aria-label="Selected neighborhood">
           <div>
-            <p class="details-summary__location" data-field="location"></p>
+            <p class="eyebrow" data-field="location"></p>
             <h2 class="details-summary__name" data-field="name"></h2>
           </div>
 
@@ -72,6 +72,32 @@
         <section class="section" aria-labelledby="criteria-title">
           <h2 id="criteria-title" class="section__title">Ratings by criterion</h2>
           <ul id="criteria-list" class="card criteria-list"></ul>
+        </section>
+
+        <section id="facilities" class="section facilities" aria-labelledby="facilities-title">
+          <div class="section-head">
+            <div>
+              <p class="eyebrow">LOCAL PLACES</p>
+              <h2 id="facilities-title">Facilities around the neighborhood</h2>
+            </div>
+            <select id="facility-filter" class="filter-select" aria-label="Filter facilities">
+              <option value="">All types</option>
+              <option>Park</option>
+              <option>Library</option>
+              <option>Health</option>
+              <option>Transit</option>
+            </select>
+          </div>
+          <div id="facility-list" class="cards"></div>
+          <p class="caption">Facility listings are illustrative records. Check the relevant district municipality for current services.</p>
+
+          <template id="facility-card-template">
+            <article class="card facility-card">
+              <span class="tag"></span>
+              <h3></h3>
+              <p></p>
+            </article>
+          </template>
         </section>
       </div>
     </div>
