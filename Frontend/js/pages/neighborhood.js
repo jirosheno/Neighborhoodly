@@ -1,10 +1,7 @@
 import { getNeighborhoods, getNeighborhoodById } from '../api/neighborhood-api.js';
 import { createFacilitiesSection } from '../components/facilities-section.js';
 import { DEFAULT_NEIGHBORHOOD_ID } from '../config.js';
-import { RATING_CRITERIA, calculateOverallRating, getRatingLevel } from '../utils/helpers.js';
-import { formatRating } from '../utils/formatters.js';
-
-const MAX_RATING = 5;
+import { RATING_CRITERIA, getRatingLevel } from '../utils/helpers.js';
 
 const CRITERIA_INFO = {
   safety: {
@@ -26,6 +23,10 @@ const CRITERIA_INFO = {
   environment: {
     label: 'Environment',
     description: 'Green areas, air quality and noise levels.',
+  },
+  community: {
+    label: 'Community',
+    description: 'Local participation and how connected residents feel.',
   },
 };
 
@@ -55,48 +56,47 @@ function setContentLoading(isLoading) {
 }
 
 function renderSummary(neighborhood) {
-  const overallRating = calculateOverallRating(neighborhood.ratings);
-  const level = getRatingLevel(overallRating);
+  const level = getRatingLevel(neighborhood.overall);
 
-  fields.location.textContent = `${neighborhood.district}, ${neighborhood.city}`;
+  fields.location.textContent = `${neighborhood.district}, Ankara`;
   fields.name.textContent = neighborhood.name;
-  fields.overallRating.textContent = formatRating(overallRating);
+  fields.overallRating.textContent = neighborhood.overall;
   fields.ratingLevel.textContent = level.label;
   fields.ratingBadge.className = `rating-badge rating-badge--${level.key}`;
 }
 
-function describeCriteria(ratings, rating) {
+function describeCriteria(scores, score) {
   // Several criteria can share the same rating, so all of them are listed.
-  const labels = RATING_CRITERIA.filter((key) => ratings[key] === rating).map((key) => CRITERIA_INFO[key].label);
-  return `${labels.join(', ')} (${formatRating(rating)})`;
+  const labels = RATING_CRITERIA.filter((key) => scores[key] === score).map((key) => CRITERIA_INFO[key].label);
+  return `${labels.join(', ')} (${score})`;
 }
 
-function renderHighlights(ratings) {
-  const values = RATING_CRITERIA.map((key) => ratings[key]);
+function renderHighlights(scores) {
+  const values = RATING_CRITERIA.map((key) => scores[key]);
   const highest = Math.max(...values);
   const lowest = Math.min(...values);
 
   fields.highlights.hidden = highest === lowest;
-  fields.strongest.textContent = describeCriteria(ratings, highest);
-  fields.weakest.textContent = describeCriteria(ratings, lowest);
+  fields.strongest.textContent = describeCriteria(scores, highest);
+  fields.weakest.textContent = describeCriteria(scores, lowest);
 }
 
-function createCriterionItem(key, rating) {
+function createCriterionItem(key, score) {
   const { label, description } = CRITERIA_INFO[key];
-  const level = getRatingLevel(rating);
+  const level = getRatingLevel(score);
   const item = criterionTemplate.content.firstElementChild.cloneNode(true);
 
   item.classList.add(`criterion--${level.key}`);
   item.querySelector('.criterion__name').textContent = label;
   item.querySelector('.criterion__description').textContent = description;
-  item.querySelector('.criterion__fill').style.width = `${(rating / MAX_RATING) * 100}%`;
-  item.querySelector('.criterion__value').textContent = formatRating(rating);
+  item.querySelector('.criterion__fill').style.width = `${score}%`;
+  item.querySelector('.criterion__value').textContent = score;
   item.querySelector('.criterion__level').textContent = level.label;
   return item;
 }
 
-function renderCriteria(ratings) {
-  criteriaList.replaceChildren(...RATING_CRITERIA.map((key) => createCriterionItem(key, ratings[key])));
+function renderCriteria(scores) {
+  criteriaList.replaceChildren(...RATING_CRITERIA.map((key) => createCriterionItem(key, scores[key])));
 }
 
 async function loadNeighborhood(id) {
@@ -117,8 +117,8 @@ async function loadNeighborhood(id) {
       return;
     }
     renderSummary(neighborhood);
-    renderHighlights(neighborhood.ratings);
-    renderCriteria(neighborhood.ratings);
+    renderHighlights(neighborhood.scores);
+    renderCriteria(neighborhood.scores);
     document.title = `${neighborhood.name} quality details · Neighborhoodly`;
     statusElement.hidden = true;
     content.hidden = false;

@@ -97,10 +97,17 @@
   margin-bottom: 24px;
 }
 
+.section-head h1,
 .section-head h2 {
   font-size: 32px;
   line-height: normal;
   letter-spacing: -1.1px;
+}
+
+.filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
 }
 
 .cards {

@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Complaints · Neighborhoodly</title>
+  <meta name="description" content="Browse reported neighborhood problems in Ankara by category and location.">
+
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin>
+  <link rel="stylesheet" href="../css/variables.css">
+  <link rel="stylesheet" href="../css/main.css">
+  <link rel="stylesheet" href="../css/layout.css">
+  <link rel="stylesheet" href="../css/components.css">
+  <link rel="stylesheet" href="../css/pages/complaints.css">
+  <link rel="stylesheet" href="../css/resposive.css">
+
+  <script defer src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin></script>
+  <script type="module" src="../js/main.js"></script>
+  <script type="module" src="../js/pages/complaints.js"></script>
+</head>
+<body>
+  <div data-topbar></div>
+
+  <main class="page">
+    <div class="container">
+      <section class="section complaints" aria-labelledby="complaints-title">
+        <div class="section-head">
+          <div>
+            <p class="eyebrow">MAKE LOCAL ISSUES VISIBLE</p>
+            <h1 id="complaints-title">Complaints</h1>
+          </div>
+          <div class="filters">
+            <select id="complaint-category" class="filter-select" aria-label="Filter by category">
+              <option value="">All categories</option>
+              <option>Street lighting</option>
+              <option>Waste and cleanliness</option>
+              <option>Noise</option>
+              <option>Road maintenance</option>
+              <option>Public transportation</option>
+              <option>Traffic and parking</option>
+              <option>Safety</option>
+              <option>Green spaces</option>
+              <option>Public infrastructure</option>
+              <option>Other</option>
+            </select>
+            <select id="complaint-neighborhood" class="filter-select" aria-label="Filter by neighborhood" disabled>
+              <option value="">All neighborhoods</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="complaint-layout">
+          <div>
+            <div id="complaint-map" class="map" role="region" aria-label="Map of reported locations"></div>
+            <p class="caption">Reported locations, including publicly shared ones. © OpenStreetMap contributors.</p>
+          </div>
+          <div class="card">
+            <h2>Your reports</h2>
+            <div id="complaint-list" aria-live="polite" aria-busy="true"></div>
+          </div>
+        </div>
+        <p class="caption">Seeded reports are illustrative demo records, not official municipality data.</p>
+
+        <template id="complaint-row-template">
+          <article class="report-row">
+            <b></b>
+            <span class="report-row__details"></span>
+            <span class="tag"></span>
+          </article>
+        </template>
+      </section>
+    </div>
+  </main>
+</body>
+</html>

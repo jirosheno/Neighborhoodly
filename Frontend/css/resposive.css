@@ -72,12 +72,30 @@
     gap: 10px;
   }
 
+  .section-head h1,
   .section-head h2 {
     font-size: 26px;
   }
 
   .cards {
     grid-template-columns: 1fr;
+  }
+
+  .filters {
+    width: 100%;
+  }
+
+  .filters .filter-select {
+    flex: 1;
+    max-width: none;
+  }
+
+  .complaint-layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .map {
+    height: 330px;
   }
 
   .section.facilities {
