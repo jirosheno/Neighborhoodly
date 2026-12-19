@@ -11,3 +11,9 @@ from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column, relationship,
 from passlib.context import CryptContext
 from starlette.middleware.sessions import SessionMiddleware
 from starlette.staticfiles import StaticFiles
+
+
+app = FastAPI(title='Neighborhoodly API', version='1.0.0', description='Ankara neighborhood information platform. Seeded records are illustrative.')
+
+app.add_middleware(SessionMiddleware, secret_key=os.getenv('SESSION_SECRET', secrets.token_hex(32)), same_site='lax', https_only=False)
+app.add_middleware(CORSMiddleware, allow_origins=['http://127.0.0.1:5500', 'http://localhost:5500', 'http://127.0.0.1:8000', 'http://localhost:8000'], allow_origin_regex=r'^https?://(localhost|127\.0\.0\.1)(:\d+)?$', allow_credentials=True, allow_methods=['*'], allow_headers=['*'])
