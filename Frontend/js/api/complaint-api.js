@@ -16,6 +16,22 @@ const MOCK_COMPLAINTS = [
   { id: 3, neighborhood: 'Kocatepe', neighborhood_id: 2, category: 'Traffic and parking', title: 'Cars parked on the pavement', description: DEMO_DESCRIPTION, lat: 39.9158, lon: 32.8598, status: 'Rejected', priority: 'Low', created_at: '2026-11-29T13:20:05' },
 ];
 
+// Reports by other residents that only appear in GET /api/map/reports.
+const MOCK_OTHER_PUBLIC_REPORTS = [
+  { lat: 39.9205, lon: 32.8528, category: 'Street lighting', neighborhood: 'Kızılay' },
+  { lat: 39.9219, lon: 32.8547, category: 'Street lighting', neighborhood: 'Kızılay' },
+  { lat: 39.9197, lon: 32.8538, category: 'Street lighting', neighborhood: 'Kızılay' },
+  { lat: 39.9212, lon: 32.8522, category: 'Street lighting', neighborhood: 'Kızılay' },
+  { lat: 39.9207, lon: 32.8559, category: 'Waste and cleanliness', neighborhood: 'Kızılay' },
+  { lat: 39.9221, lon: 32.8529, category: 'Waste and cleanliness', neighborhood: 'Kızılay' },
+  { lat: 39.92, lon: 32.8533, category: 'Traffic and parking', neighborhood: 'Kızılay' },
+  { lat: 39.9214, lon: 32.8541, category: 'Traffic and parking', neighborhood: 'Kızılay' },
+  { lat: 39.9203, lon: 32.8543, category: 'Public transportation', neighborhood: 'Kızılay' },
+  { lat: 39.921, lon: 32.8532, category: 'Noise', neighborhood: 'Kızılay' },
+  { lat: 39.9161, lon: 32.8612, category: 'Street lighting', neighborhood: 'Kocatepe' },
+  { lat: 39.9237, lon: 32.8549, category: 'Road maintenance', neighborhood: 'Cumhuriyet' },
+];
+
 export function getComplaints() {
   return apiClient.get('/complaints', { mock: () => MOCK_COMPLAINTS });
 }
@@ -23,6 +39,9 @@ export function getComplaints() {
 // Public report locations, available without signing in.
 export function getPublicReports() {
   return apiClient.get('/map/reports', {
-    mock: () => MOCK_COMPLAINTS.map(({ lat, lon, category, neighborhood }) => ({ lat, lon, category, neighborhood })),
+    mock: () => [
+      ...MOCK_COMPLAINTS.map(({ lat, lon, category, neighborhood }) => ({ lat, lon, category, neighborhood })),
+      ...MOCK_OTHER_PUBLIC_REPORTS,
+    ],
   });
 }
