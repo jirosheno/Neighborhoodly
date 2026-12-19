@@ -107,4 +107,7 @@ def neighborhoods(q: str | None=None, district: str | None=None, min_score: floa
     results = [nd(n) for n in rows]
     if q:
         results = [n for n in results if q.casefold() in (n['name'] + ' ' + n['district']).casefold()]
+
+    if district:
+        results = [n for n in results if n['district'].casefold() == district.casefold()]
     return results
