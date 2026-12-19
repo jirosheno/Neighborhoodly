@@ -29,7 +29,15 @@ def db():
 app = FastAPI(title='Neighborhoodly API', version='1.0.0', description='Ankara neighborhood information platform. Seeded records are illustrative.')
 app.add_middleware(SessionMiddleware, secret_key=os.getenv('SESSION_SECRET', secrets.token_hex(32)), same_site='lax', https_only=False)
 app.add_middleware(CORSMiddleware, allow_origins=['http://127.0.0.1:5500', 'http://localhost:5500', 'http://127.0.0.1:8000', 'http://localhost:8000'], allow_origin_regex=r'^https?://(localhost|127\.0\.0\.1)(:\d+)?$', allow_credentials=True, allow_methods=['*'], allow_headers=['*'])
+app.mount('/uploads', StaticFiles(directory=UPLOAD_DIR), name='uploads')
 
+def check_csrf(request: Request):
+    expected = request.session.get('csrf_token')
+    supplied = request.headers.get('x-csrf-token', '')
+    if not expected or not secrets.compare_digest(expected, supplied):
+        raise HTTPException(403, 'CSRF token missing or invalid. Reload the page and try again.')
+
+    
 class Register(BaseModel):
     name: str = Field(min_length=1, max_length=100)
     email: EmailStr
