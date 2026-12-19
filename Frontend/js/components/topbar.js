@@ -5,6 +5,7 @@ const NAV_LINKS = [
   { label: 'Home', href: pageUrl('home.html') },
   { label: 'Ratings', href: pageUrl('neighborhood.html') },
   { label: 'Complaints', href: pageUrl('complaints.html') },
+  { label: 'Insights', href: pageUrl('insights.html') },
 ];
 
 function isCurrentPage(href) {
@@ -36,11 +37,22 @@ export function renderTopbar(target) {
         Neighborhoodly<span class="topbar__dot" aria-hidden="true">.</span>
       </a>
       <nav aria-label="Main navigation">
-        <ul class="topbar__nav"></ul>
+        <ul id="topbar-nav" class="topbar__nav"></ul>
       </nav>
+      <button class="topbar__menu" type="button" aria-label="Menu" aria-controls="topbar-nav" aria-expanded="false">
+        <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true">
+          <path d="M4 6h16M4 12h16M4 18h16"/>
+        </svg>
+      </button>
     </div>
   `;
 
-  header.querySelector('.topbar__nav').append(...NAV_LINKS.map(createNavItem));
+  const nav = header.querySelector('.topbar__nav');
+  const menuButton = header.querySelector('.topbar__menu');
+  nav.append(...NAV_LINKS.map(createNavItem));
+  menuButton.addEventListener('click', () => {
+    const isOpen = nav.classList.toggle('is-open');
+    menuButton.setAttribute('aria-expanded', String(isOpen));
+  });
   target.replaceWith(header);
 }

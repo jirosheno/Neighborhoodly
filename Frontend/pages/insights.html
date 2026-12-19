@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Insights · Neighborhoodly</title>
+  <meta name="description" content="The most frequently reported problems and quality scores for neighborhoods around Kızılay, Ankara.">
+
+  <link rel="stylesheet" href="../css/variables.css">
+  <link rel="stylesheet" href="../css/main.css">
+  <link rel="stylesheet" href="../css/layout.css">
+  <link rel="stylesheet" href="../css/components.css">
+  <link rel="stylesheet" href="../css/pages/insights.css">
+  <link rel="stylesheet" href="../css/resposive.css">
+
+  <script type="module" src="../js/main.js"></script>
+  <script type="module" src="../js/pages/insights.js"></script>
+</head>
+<body>
+  <div data-topbar></div>
+
+  <main class="page">
+    <div class="container insights">
+      <section class="section" aria-labelledby="problems-title">
+        <div class="section-head">
+          <div>
+            <p class="eyebrow">MAKE LOCAL ISSUES VISIBLE</p>
+            <h1 id="problems-title">Most reported problems</h1>
+          </div>
+          <div class="filters">
+            <select id="insights-neighborhood" class="filter-select" aria-label="Filter by neighborhood" disabled>
+              <option value="">All neighborhoods</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="card category-card">
+          <h2>Reports by category</h2>
+          <p id="category-summary" class="category-card__summary" aria-live="polite">Loading reports…</p>
+          <ol id="category-list" class="category-list"></ol>
+        </div>
+        <p class="caption">Counted from publicly shared reports. Seeded reports are illustrative demo records, not official municipality data.</p>
+
+        <template id="category-row-template">
+          <li class="category-row">
+            <span class="category-row__name"></span>
+            <i aria-hidden="true"><b></b></i>
+            <strong></strong>
+          </li>
+        </template>
+      </section>
+
+      <section class="section insights-scores" aria-labelledby="scores-title">
+        <div class="section-head">
+          <div>
+            <p class="eyebrow">NEIGHBORHOOD INSIGHTS</p>
+            <h2 id="scores-title">Neighborhood scores</h2>
+          </div>
+        </div>
+        <div id="quality-chart" class="chart-frame" role="region" aria-label="Neighborhood quality comparison chart"></div>
+        <p class="caption">Calculated from this platform’s SQLite records using the published six-dimension weighting. Seeded scores and reports are illustrative and are not official measurements.</p>
+      </section>
+    </div>
+  </main>
+</body>
+</html>

@@ -1,0 +1,51 @@
+.insights {
+  font-size: 15px;
+  line-height: normal;
+}
+
+.category-card h2 {
+  margin-bottom: 6px;
+  font-size: 19px;
+  line-height: normal;
+  letter-spacing: normal;
+}
+
+.category-card__summary {
+  max-width: none;
+  margin-block: 12px;
+  font-size: 12px;
+  line-height: 1.6;
+  color: var(--color-text-muted);
+}
+
+.section.insights-scores {
+  margin-top: 0;
+  padding-top: 95px;
+}
+
+.chart-frame {
+  padding: 8px;
+  border: var(--border-width) solid var(--color-border);
+  border-radius: 14px;
+  background-color: var(--color-surface);
+  overflow: hidden;
+}
+
+.chart-frame svg {
+  width: 100%;
+  height: auto;
+}
+
+/* patch_1 is the chart background; the plot area and the bars follow it. */
+.chart-frame svg g[id^="patch_"]:not(#patch_1) {
+  transform-box: fill-box;
+  transform-origin: center bottom;
+  animation: chart-grow 0.8s ease-out both;
+}
+
+@keyframes chart-grow {
+  from {
+    transform: scaleY(0.05);
+    opacity: 0.25;
+  }
+}

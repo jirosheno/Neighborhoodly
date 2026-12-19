@@ -34,7 +34,12 @@ async function request(method, path, { body, mock } = {}) {
     throw new ApiError(`Request failed: ${method} ${path}`, response.status);
   }
 
-  return response.status === 204 ? null : response.json();
+  if (response.status === 204) {
+    return null;
+  }
+  // Charts come back as SVG text instead of JSON.
+  const isJson = response.headers.get('content-type')?.includes('application/json');
+  return isJson ? response.json() : response.text();
 }
 
 export const apiClient = {

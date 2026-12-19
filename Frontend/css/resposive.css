@@ -1,6 +1,33 @@
 @media (max-width: 760px) {
   :root {
     --container-padding: 18px;
+    --topbar-height: 64px;
+  }
+
+  .topbar__menu {
+    display: grid;
+  }
+
+  .topbar__nav {
+    display: none;
+    position: absolute;
+    top: 100%;
+    left: 0;
+    right: 0;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 18px;
+    padding: 18px;
+    border-bottom: var(--border-width) solid var(--color-border);
+    background-color: var(--color-surface);
+  }
+
+  .topbar__nav.is-open {
+    display: flex;
+  }
+
+  .topbar__link {
+    padding: 0 0 var(--space-2);
   }
 
   h1 {
@@ -98,6 +125,11 @@
     height: 330px;
   }
 
+  .category-row {
+    grid-template-columns: 110px 1fr 25px;
+  }
+
+  .section.insights-scores,
   .section.facilities {
     padding-top: 65px;
   }
@@ -106,9 +138,5 @@
 @media (max-width: 480px) {
   .topbar__brand {
     font-size: var(--font-size-base);
-  }
-
-  .topbar__link {
-    padding: var(--space-2);
   }
 }
