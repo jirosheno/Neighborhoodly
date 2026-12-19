@@ -11,8 +11,20 @@ from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column, relationship,
 from passlib.context import CryptContext
 from starlette.middleware.sessions import SessionMiddleware
 from starlette.staticfiles import StaticFiles
+ROOT = Path(__file__).resolve().parents[3]
+DB = Path(os.getenv('NEIGHBORHOODLY_DB', str(ROOT / 'Database' / 'neighborhoodly.db'))).resolve()
+DB.parent.mkdir(exist_ok=True)
+engine = create_engine(f'sqlite:///{DB.as_posix()}', connect_args={'check_same_thread': False})
+SessionLocal = sessionmaker(bind=engine, expire_on_commit=False)
 
+def db():
+    s = SessionLocal()
+    try:
+        yield s
+    finally:
+        s.close()
 
+        
 app = FastAPI(title='Neighborhoodly API', version='1.0.0', description='Ankara neighborhood information platform. Seeded records are illustrative.')
 
 app.add_middleware(SessionMiddleware, secret_key=os.getenv('SESSION_SECRET', secrets.token_hex(32)), same_site='lax', https_only=False)
