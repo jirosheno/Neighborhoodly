@@ -1,7 +1,6 @@
 import { getNeighborhoods, getNeighborhoodById } from '../api/neighborhood-api.js';
 import { DEFAULT_NEIGHBORHOOD_ID } from '../config.js';
-import { calculateOverallRating, getRatingLevel } from '../utils/helpers.js';
-import { formatNumber, formatRating } from '../utils/formatters.js';
+import { getRatingLevel } from '../utils/helpers.js';
 
 const select = document.getElementById('neighborhood-select');
 const statusElement = document.getElementById('neighborhood-status');
@@ -26,14 +25,12 @@ function setCardLoading(isLoading) {
 }
 
 function renderNeighborhood(neighborhood) {
-  const overallRating = calculateOverallRating(neighborhood.ratings);
-  const level = getRatingLevel(overallRating);
+  const level = getRatingLevel(neighborhood.overall);
 
-  fields.location.textContent = `${neighborhood.district}, ${neighborhood.city}`;
+  fields.location.textContent = `${neighborhood.district}, Ankara`;
   fields.name.textContent = neighborhood.name;
   fields.description.textContent = neighborhood.description;
-  fields.population.textContent = formatNumber(neighborhood.population);
-  fields.overallRating.textContent = formatRating(overallRating);
+  fields.overallRating.textContent = neighborhood.overall;
   fields.ratingLevel.textContent = level.label;
   fields.ratingBadge.className = `rating-badge rating-badge--${level.key}`;
   fields.detailsLink.href = `neighborhood.html?id=${encodeURIComponent(neighborhood.id)}`;

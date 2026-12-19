@@ -123,12 +123,6 @@
   color: var(--color-text-muted);
 }
 
-.stat__value {
-  font-family: var(--font-family-heading);
-  font-size: var(--font-size-xl);
-  font-weight: var(--font-weight-bold);
-}
-
 .rating-badge {
   display: inline-flex;
   flex-direction: column;

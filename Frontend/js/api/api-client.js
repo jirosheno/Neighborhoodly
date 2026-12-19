@@ -24,6 +24,8 @@ async function request(method, path, { body, mock } = {}) {
 
   const response = await fetch(`${API_BASE_URL}${path}`, {
     method,
+    // Sends the session cookie that the signed-in endpoints need.
+    credentials: 'include',
     headers: body ? { 'Content-Type': 'application/json' } : undefined,
     body: body ? JSON.stringify(body) : undefined,
   });

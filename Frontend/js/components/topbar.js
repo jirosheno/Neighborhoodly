@@ -4,6 +4,7 @@ const pageUrl = (page) => new URL(`../../pages/${page}`, import.meta.url).href;
 const NAV_LINKS = [
   { label: 'Home', href: pageUrl('home.html') },
   { label: 'Ratings', href: pageUrl('neighborhood.html') },
+  { label: 'Complaints', href: pageUrl('complaints.html') },
 ];
 
 function isCurrentPage(href) {
