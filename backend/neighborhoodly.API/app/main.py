@@ -24,8 +24,15 @@ def db():
     finally:
         s.close()
 
-        
+
 app = FastAPI(title='Neighborhoodly API', version='1.0.0', description='Ankara neighborhood information platform. Seeded records are illustrative.')
 
 app.add_middleware(SessionMiddleware, secret_key=os.getenv('SESSION_SECRET', secrets.token_hex(32)), same_site='lax', https_only=False)
 app.add_middleware(CORSMiddleware, allow_origins=['http://127.0.0.1:5500', 'http://localhost:5500', 'http://127.0.0.1:8000', 'http://localhost:8000'], allow_origin_regex=r'^https?://(localhost|127\.0\.0\.1)(:\d+)?$', allow_credentials=True, allow_methods=['*'], allow_headers=['*'])
+
+class Register(BaseModel):
+    name: str = Field(min_length=1, max_length=100)
+    email: EmailStr
+    username: str = Field(min_length=3, max_length=60)
+    password: str = Field(min_length=10)
+    agree: bool
