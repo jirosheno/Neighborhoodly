@@ -45,6 +45,13 @@ class Register(BaseModel):
     password: str = Field(min_length=10)
     agree: bool
 
+    @field_validator('image_url')
+    @classmethod
+    def validate_image_url(cls, value):
+        if value and not value.startswith('/uploads/'):
+            raise ValueError('Post images must use the local upload endpoint.')
+        return value
+
 class Login(BaseModel):
     username: str
     password: str
@@ -61,3 +68,30 @@ def login(data: Login, request: Request, s: Session=Depends(db), csrf=Depends(ch
         raise HTTPException(401, 'Username or password is incorrect.')
     request.session['uid'] = u.id
     return {'id': u.id, 'name': u.name, 'username': u.username, 'role': u.role}
+
+
+@app.post('/api/uploads')
+async def upload_image(request: Request, file: UploadFile=File(...), kind: str='post', s: Session=Depends(db), csrf=Depends(check_csrf)):
+    user = current(request, s)
+    if kind not in ('post', 'avatar'):
+        raise HTTPException(400, 'Upload kind must be post or avatar.')
+    content = await file.read(2 * 1024 * 1024 + 1)
+    if len(content) > 2 * 1024 * 1024:
+        raise HTTPException(413, 'Images must be 2 MB or smaller.')
+    try:
+        from io import BytesIO
+        from PIL import Image
+        image = Image.open(BytesIO(content))
+        if image.format not in ('PNG', 'JPEG', 'WEBP') or image.width > 4096 or image.height > 4096:
+            raise ValueError('Unsupported image or dimensions.')
+        image.load()
+        safe = image.convert('RGB')
+        filename = f'{uuid4().hex}.jpg'
+        safe.save(UPLOAD_DIR / filename, format='JPEG', quality=88, optimize=True)
+
+    url = f'/uploads/{filename}'
+    if kind == 'avatar':
+        u = s.get(User, user.id)
+        u.avatar_url = url
+        s.commit()
+    return {'url': url}
