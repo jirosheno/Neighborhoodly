@@ -31,6 +31,10 @@ app.add_middleware(SessionMiddleware, secret_key=os.getenv('SESSION_SECRET', sec
 app.add_middleware(CORSMiddleware, allow_origins=['http://127.0.0.1:5500', 'http://localhost:5500', 'http://127.0.0.1:8000', 'http://localhost:8000'], allow_origin_regex=r'^https?://(localhost|127\.0\.0\.1)(:\d+)?$', allow_credentials=True, allow_methods=['*'], allow_headers=['*'])
 app.mount('/uploads', StaticFiles(directory=UPLOAD_DIR), name='uploads')
 
+def nd(n):
+    vals = [n.safety, n.cleanliness, n.transport, n.environment, n.facilities_score, n.community]
+    return {'id': n.id, 'name': n.name, 'district': n.district, 'description': n.description, 'lat': n.lat, 'lon': n.lon, 'scores': dict(zip(['safety', 'cleanliness', 'transportation', 'environment', 'facilities', 'community'], vals)), 'overall': round(sum((x * w for x, w in zip(vals, [0.25, 0.15, 0.15, 0.15, 0.15, 0.15]))), 1)}
+
 def check_csrf(request: Request):
     expected = request.session.get('csrf_token')
     supplied = request.headers.get('x-csrf-token', '')
@@ -95,3 +99,12 @@ async def upload_image(request: Request, file: UploadFile=File(...), kind: str='
         u.avatar_url = url
         s.commit()
     return {'url': url}
+
+
+@app.get('/api/neighborhoods')
+def neighborhoods(q: str | None=None, district: str | None=None, min_score: float | None=None, s: Session=Depends(db)):
+    rows = s.query(Neighborhood).all()
+    results = [nd(n) for n in rows]
+    if q:
+        results = [n for n in results if q.casefold() in (n['name'] + ' ' + n['district']).casefold()]
+    return results
