@@ -1,3 +1,5 @@
+import { createNotificationsButton } from './notifications-panel.js';
+
 // Resolved from this file's location so links work from any page.
 const pageUrl = (page) => new URL(`../../pages/${page}`, import.meta.url).href;
 
@@ -39,11 +41,13 @@ export function renderTopbar(target) {
       <nav aria-label="Main navigation">
         <ul id="topbar-nav" class="topbar__nav"></ul>
       </nav>
-      <button class="topbar__menu" type="button" aria-label="Menu" aria-controls="topbar-nav" aria-expanded="false">
-        <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true">
-          <path d="M4 6h16M4 12h16M4 18h16"/>
-        </svg>
-      </button>
+      <div class="topbar__tools">
+        <button class="icon-button topbar__menu" type="button" aria-label="Menu" aria-controls="topbar-nav" aria-expanded="false">
+          <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true">
+            <path d="M4 6h16M4 12h16M4 18h16"/>
+          </svg>
+        </button>
+      </div>
     </div>
   `;
 
@@ -54,5 +58,6 @@ export function renderTopbar(target) {
     const isOpen = nav.classList.toggle('is-open');
     menuButton.setAttribute('aria-expanded', String(isOpen));
   });
+  header.querySelector('.topbar__tools').prepend(createNotificationsButton());
   target.replaceWith(header);
 }
