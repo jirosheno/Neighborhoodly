@@ -1,6 +1,6 @@
-@media (max-width: 768px) {
+@media (max-width: 760px) {
   :root {
-    --container-padding: var(--space-4);
+    --container-padding: 18px;
   }
 
   h1 {
@@ -13,10 +13,6 @@
 
   .page-header__subtitle {
     font-size: var(--font-size-base);
-  }
-
-  .card {
-    padding: var(--space-5);
   }
 
   .home-header,
@@ -68,6 +64,24 @@
 
   .criterion__level {
     min-width: 4rem;
+  }
+
+  .section-head {
+    flex-wrap: wrap;
+    align-items: flex-start;
+    gap: 10px;
+  }
+
+  .section-head h2 {
+    font-size: 26px;
+  }
+
+  .cards {
+    grid-template-columns: 1fr;
+  }
+
+  .section.facilities {
+    padding-top: 65px;
   }
 }
 

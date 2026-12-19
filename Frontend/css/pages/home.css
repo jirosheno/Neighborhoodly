@@ -6,16 +6,11 @@
   gap: var(--space-5);
 }
 
-.home-header .select {
-  border-radius: 0;
-}
-
 .neighborhood-card {
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto;
   gap: var(--space-6);
   align-items: start;
-  border-radius: 0;
   transition: opacity var(--transition-fast);
 }
 

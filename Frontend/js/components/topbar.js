@@ -32,8 +32,7 @@ export function renderTopbar(target) {
   header.innerHTML = `
     <div class="container topbar__inner">
       <a class="topbar__brand" href="${pageUrl('home.html')}">
-        <span class="topbar__logo" aria-hidden="true">N</span>
-        Neighborhoodly
+        Neighborhoodly<span class="topbar__dot" aria-hidden="true">.</span>
       </a>
       <nav aria-label="Main navigation">
         <ul class="topbar__nav"></ul>

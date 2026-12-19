@@ -9,9 +9,9 @@
   position: sticky;
   top: 0;
   z-index: 100;
-  background-color: var(--color-surface);
+  background-color: color-mix(in srgb, var(--color-bg) 88%, transparent);
+  backdrop-filter: blur(14px);
   border-bottom: var(--border-width) solid var(--color-border);
-  box-shadow: var(--shadow-sm);
 }
 
 .topbar__inner {
@@ -23,10 +23,9 @@
 }
 
 .topbar__brand {
-  display: flex;
-  align-items: center;
-  gap: var(--space-2);
+  font-family: var(--font-family-heading);
   font-size: var(--font-size-lg);
+  letter-spacing: -0.04em;
   font-weight: var(--font-weight-bold);
   color: var(--color-text);
 }
@@ -35,15 +34,8 @@
   text-decoration: none;
 }
 
-.topbar__logo {
-  display: grid;
-  place-items: center;
-  width: 32px;
-  height: 32px;
-  border-radius: var(--radius-md);
-  background-color: var(--color-primary);
-  color: var(--color-text-inverse);
-  font-size: var(--font-size-base);
+.topbar__dot {
+  color: var(--color-accent);
 }
 
 .topbar__nav {
@@ -57,21 +49,20 @@
 .topbar__link {
   display: block;
   padding: var(--space-2) var(--space-3);
-  border-radius: var(--radius-md);
+  font-size: var(--font-size-sm);
   font-weight: var(--font-weight-medium);
   color: var(--color-text-muted);
-  transition: background-color var(--transition-fast), color var(--transition-fast);
+  transition: color var(--transition-fast);
 }
 
 .topbar__link:hover {
   text-decoration: none;
-  color: var(--color-text);
-  background-color: var(--color-bg);
+  color: var(--color-primary);
 }
 
 .topbar__link.is-active {
   color: var(--color-primary);
-  background-color: var(--color-primary-soft);
+  box-shadow: inset 0 -2px 0 var(--color-primary);
 }
 
 .page {
@@ -97,4 +88,23 @@
 
 .section__title {
   margin-bottom: var(--space-4);
+}
+
+.section-head {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  margin-bottom: 24px;
+}
+
+.section-head h2 {
+  font-size: 32px;
+  line-height: normal;
+  letter-spacing: -1.1px;
+}
+
+.cards {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14px;
 }
