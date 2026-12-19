@@ -16,6 +16,7 @@ DB = Path(os.getenv('NEIGHBORHOODLY_DB', str(ROOT / 'Database' / 'neighborhoodly
 DB.parent.mkdir(exist_ok=True)
 engine = create_engine(f'sqlite:///{DB.as_posix()}', connect_args={'check_same_thread': False})
 SessionLocal = sessionmaker(bind=engine, expire_on_commit=False)
+pwd = CryptContext(schemes=['bcrypt'], deprecated='auto')
 
 def db():
     s = SessionLocal()
