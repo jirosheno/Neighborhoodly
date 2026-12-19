@@ -4,7 +4,11 @@
     --topbar-height: 64px;
   }
 
-  .topbar__menu {
+  .topbar__tools {
+    gap: 6px;
+  }
+
+  .icon-button.topbar__menu {
     display: grid;
   }
 

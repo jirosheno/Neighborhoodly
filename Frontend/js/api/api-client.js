@@ -12,6 +12,16 @@ function wait(ms) {
   return new Promise((resolve) => setTimeout(resolve, ms));
 }
 
+let csrfToken = null;
+
+// The backend rejects changes that do not carry the session's CSRF token.
+async function getCsrfToken() {
+  if (!csrfToken) {
+    csrfToken = (await request('GET', '/auth/csrf')).csrf_token;
+  }
+  return csrfToken;
+}
+
 async function request(method, path, { body, mock } = {}) {
   if (USE_MOCK_API) {
     if (!mock) {
@@ -22,11 +32,19 @@ async function request(method, path, { body, mock } = {}) {
     return structuredClone(await mock(body));
   }
 
+  const headers = {};
+  if (body) {
+    headers['Content-Type'] = 'application/json';
+  }
+  if (method !== 'GET') {
+    headers['X-CSRF-Token'] = await getCsrfToken();
+  }
+
   const response = await fetch(`${API_BASE_URL}${path}`, {
     method,
     // Sends the session cookie that the signed-in endpoints need.
     credentials: 'include',
-    headers: body ? { 'Content-Type': 'application/json' } : undefined,
+    headers,
     body: body ? JSON.stringify(body) : undefined,
   });
 

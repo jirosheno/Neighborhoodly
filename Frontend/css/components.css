@@ -201,3 +201,117 @@
   color: var(--color-danger);
   background-color: var(--color-danger-soft);
 }
+
+.icon-button {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  border: var(--border-width) solid var(--color-border);
+  border-radius: 50%;
+  background-color: var(--color-surface);
+  font-size: 17px;
+  line-height: normal;
+}
+
+.text-button {
+  padding: 8px 0;
+  border: 0;
+  background: none;
+  font: 600 12px var(--font-family-base);
+  color: var(--color-accent);
+}
+
+.text-button:hover {
+  color: var(--color-primary);
+}
+
+.pill {
+  padding: 10px 16px;
+  border: var(--border-width) solid var(--color-border);
+  border-radius: 22px;
+  background: transparent;
+  font: 13.3333px Arial, sans-serif;
+}
+
+.dialog {
+  width: min(460px, calc(100vw - 24px));
+  max-height: 90vh;
+  margin: auto;
+  padding: 28px;
+  border: var(--border-width) solid var(--color-border);
+  border-radius: 18px;
+  background-color: var(--color-surface);
+  box-shadow: var(--shadow-md);
+  font-size: 15px;
+  line-height: normal;
+  color: var(--color-text);
+  overflow: auto;
+}
+
+.dialog::backdrop {
+  background-color: #05070bcc;
+  backdrop-filter: blur(4px);
+}
+
+.dialog h2 {
+  margin-block: 17.55px;
+  font-family: var(--font-family-base);
+  font-size: 17.55px;
+  line-height: normal;
+  letter-spacing: normal;
+}
+
+.notification-row {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 0;
+  border-bottom: var(--border-width) solid var(--color-border);
+  font-size: 12px;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+
+.notification-row > :last-child {
+  flex: none;
+}
+
+.notification-row .tag {
+  display: inline-block;
+}
+
+.tag--recommendation {
+  background-color: var(--color-accent-soft);
+  color: var(--color-accent);
+}
+
+.tag--update {
+  background-color: var(--color-surface-raised);
+  color: var(--color-text-muted);
+}
+
+.notification-row h3 {
+  margin: 8px 0 2px;
+  font-family: var(--font-family-base);
+  font-size: 12px;
+  line-height: 1.5;
+  letter-spacing: normal;
+}
+
+.notification-row a {
+  color: var(--color-text);
+}
+
+.notification-row a[href]:hover {
+  color: var(--color-accent);
+  text-decoration: none;
+}
+
+.notification-row__affected {
+  margin-top: 4px;
+  font-size: 11px;
+  color: var(--color-text-muted);
+}
