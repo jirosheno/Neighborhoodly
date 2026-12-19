@@ -110,4 +110,6 @@ def neighborhoods(q: str | None=None, district: str | None=None, min_score: floa
 
     if district:
         results = [n for n in results if n['district'].casefold() == district.casefold()]
+    if min_score is not None:
+        results = [n for n in results if n['overall'] >= min_score]
     return results
