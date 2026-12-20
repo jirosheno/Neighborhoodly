@@ -1,0 +1,158 @@
+.posts {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+}
+
+.post {
+  padding: 22px;
+  border: var(--border-width) solid var(--color-border);
+  border-radius: 14px;
+  background-color: var(--color-surface);
+  overflow-wrap: anywhere;
+}
+
+.post small {
+  color: var(--color-text-muted);
+}
+
+.post--compact {
+  display: flex;
+  flex-direction: column;
+  min-height: 210px;
+}
+
+.post--compact h3 {
+  margin-top: 13px;
+  font-size: 18px;
+}
+
+.post--compact p {
+  flex: 1;
+  margin-block: 13px;
+  font-size: 13px;
+  line-height: 1.6;
+  color: var(--color-text-muted);
+}
+
+.post--compact .post-image {
+  width: 100%;
+  max-height: 180px;
+  object-fit: cover;
+}
+
+.post__footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.post__footer .text-link {
+  font-size: 12px;
+  color: var(--color-primary);
+}
+
+.post-image {
+  max-height: 420px;
+  margin-block: 15px;
+  border: var(--border-width) solid var(--color-border);
+  border-radius: var(--radius-md);
+  object-fit: contain;
+}
+
+.post-form {
+  max-width: 760px;
+  margin-bottom: 14px;
+}
+
+.post-form h2 {
+  margin: 0;
+}
+
+.form.post-form > select,
+.form.post-form > textarea,
+.comment-form .filter-input {
+  font-size: 15px;
+}
+
+.post-detail {
+  min-height: 60vh;
+}
+
+.post-detail .status {
+  margin-top: 22px;
+}
+
+.post-detail .eyebrow {
+  margin-block: 16px;
+}
+
+.post-detail h1 {
+  margin-top: 8px;
+  font-size: 32px;
+  letter-spacing: -1.1px;
+  overflow-wrap: anywhere;
+}
+
+.post-detail .post {
+  max-width: 850px;
+  margin-top: 22px;
+}
+
+.post__body {
+  margin-block: 15px;
+  line-height: 1.6;
+  white-space: pre-line;
+}
+
+.post__actions {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-size: 11px;
+  color: var(--color-text-muted);
+}
+
+.post__actions .pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  color: var(--color-text);
+}
+
+.comment-list {
+  margin-top: 12px;
+  padding: 0;
+  list-style: none;
+}
+
+.comment {
+  padding: 9px 0;
+  border-top: var(--border-width) solid var(--color-border);
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+.comment__target {
+  color: var(--color-text-muted);
+}
+
+.comment__target:empty {
+  display: none;
+}
+
+.comment .text-button {
+  margin-left: 4px;
+}
+
+.comment-form {
+  display: flex;
+  gap: 8px;
+  margin-top: 12px;
+}
+
+.comment-form .filter-input {
+  flex: 1;
+  max-width: none;
+}

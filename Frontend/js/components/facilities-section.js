@@ -1,9 +1,18 @@
 import { getFacilities } from '../api/facility-api.js';
+import { createCaption } from '../utils/helpers.js';
+
+const cardTemplate = document.createElement('template');
+cardTemplate.innerHTML = `
+  <article class="card facility-card">
+    <span class="tag"></span>
+    <h3></h3>
+    <p></p>
+  </article>
+`;
 
 export function createFacilitiesSection(root) {
   const filter = root.querySelector('#facility-filter');
   const list = root.querySelector('#facility-list');
-  const cardTemplate = root.querySelector('#facility-card-template');
 
   let facilities = [];
   // Ignores responses for a neighborhood that is no longer selected.
@@ -17,22 +26,16 @@ export function createFacilitiesSection(root) {
     return card;
   }
 
-  function showMessage(text) {
-    const message = document.createElement('p');
-    message.className = 'caption';
-    message.textContent = text;
-    list.replaceChildren(message);
-  }
-
   function render() {
     const visible = facilities.filter(({ kind }) => !filter.value || kind === filter.value);
     if (visible.length === 0) {
-      showMessage('No facility listings yet.');
+      list.replaceChildren(createCaption('No facility listings yet.'));
       return;
     }
     list.replaceChildren(...visible.map(createCard));
   }
 
+  // Loads the facilities of every neighborhood when no id is given.
   async function load(neighborhoodId) {
     const requestId = ++latestRequestId;
     filter.disabled = true;
@@ -49,7 +52,7 @@ export function createFacilitiesSection(root) {
     } catch (error) {
       console.error(error);
       if (requestId === latestRequestId) {
-        showMessage('Could not load the facilities. Please try again later.');
+        list.replaceChildren(createCaption('Could not load the facilities. Please try again later.'));
       }
     } finally {
       if (requestId === latestRequestId) {

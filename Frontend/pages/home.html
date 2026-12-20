@@ -3,65 +3,159 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Home · Neighborhoodly</title>
-  <meta name="description" content="Ratings and key information for neighborhoods around Kızılay, Ankara.">
+  <title>Neighborhoodly — Ankara, understood together</title>
+  <meta name="description" content="Explore neighborhood quality, facilities and reported problems around Kızılay, Ankara.">
 
+  <script src="../js/theme-init.js"></script>
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin>
   <link rel="stylesheet" href="../css/variables.css">
   <link rel="stylesheet" href="../css/main.css">
   <link rel="stylesheet" href="../css/layout.css">
   <link rel="stylesheet" href="../css/components.css">
   <link rel="stylesheet" href="../css/pages/home.css">
+  <link rel="stylesheet" href="../css/pages/community.css">
   <link rel="stylesheet" href="../css/resposive.css">
 
+  <script defer src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin></script>
+  <script defer src="https://unpkg.com/leaflet.heat@0.2.0/dist/leaflet-heat.js" integrity="sha256-65UqrlgGoRAnKfKRuriH3eeDrOhZgZo1SCenduc+SGo=" crossorigin></script>
   <script type="module" src="../js/main.js"></script>
   <script type="module" src="../js/pages/home.js"></script>
 </head>
 <body>
   <div data-topbar></div>
 
-  <main class="page">
-    <div class="container">
-      <header class="page-header home-header">
-        <div>
-          <h1 class="page-header__title">Discover your neighborhood</h1>
-          <p class="page-header__subtitle">Ratings and key information for neighborhoods around Kızılay, Ankara.</p>
+  <div class="container">
+    <main>
+      <section class="hero">
+        <p id="today" class="eyebrow"></p>
+        <p class="hero__quote">“The neighborhood is where the ordinary becomes shared.”</p>
+        <h1>Know the place<br>you <em>call home.</em></h1>
+        <p class="lead">A clearer view of Ankara’s neighborhoods, built around local knowledge, useful data, and everyday voices.</p>
+        <div class="hero__actions">
+          <a class="button" href="explore.html">Explore neighborhoods <span aria-hidden="true">↗</span></a>
+          <a class="text-link" href="about.html">How Neighborhoodly works</a>
+        </div>
+        <p class="hero__note"><span class="pulse"></span>Discover your neighborhood. Understand your community.</p>
+        <div id="hero-carousel" class="hero-carousel" role="group" aria-label="Scenes from Ankara">
+          <figure class="hero-slide is-active">
+            <img src="https://commons.wikimedia.org/wiki/Special:FilePath/A%20street%20in%20Ankara.jpg?width=1400" alt="A city street in Ankara" fetchpriority="high">
+            <figcaption>
+              Ankara streets ·
+              <a href="https://commons.wikimedia.org/wiki/File:A_street_in_Ankara.jpg" target="_blank" rel="noopener">Vikiçizer</a> ·
+              <a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noopener">CC BY-SA 4.0</a>
+            </figcaption>
+          </figure>
+          <figure class="hero-slide">
+            <img src="https://commons.wikimedia.org/wiki/Special:FilePath/Botanik%20Park%C4%B1.jpg?width=1400" alt="Green paths in Ankara Botanic Park" loading="lazy">
+            <figcaption>
+              Neighborhood green spaces ·
+              <a href="https://commons.wikimedia.org/wiki/File:Botanik_Park%C4%B1.jpg" target="_blank" rel="noopener">Nightfirex</a> ·
+              <a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noopener">CC BY-SA 4.0</a>
+            </figcaption>
+          </figure>
+          <figure class="hero-slide">
+            <img src="https://commons.wikimedia.org/wiki/Special:FilePath/Se%C4%9Fmenler%20Park%C4%B1.jpg?width=1400" alt="A landscaped path at Seğmenler Park" loading="lazy">
+            <figcaption>
+              Local places ·
+              <a href="https://commons.wikimedia.org/wiki/File:Se%C4%9Fmenler_Park%C4%B1.jpg" target="_blank" rel="noopener">Roaa amer zatari</a> ·
+              <a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noopener">CC BY-SA 4.0</a>
+            </figcaption>
+          </figure>
+          <span class="hero-carousel__status pulse"></span>
+        </div>
+      </section>
+
+      <section aria-label="Platform summary">
+        <dl id="stats" class="stats stats--five">
+          <div class="stat">
+            <dt>Neighborhoods</dt>
+            <dd data-stat="neighborhoods"></dd>
+          </div>
+          <div class="stat">
+            <dt>Resident accounts</dt>
+            <dd data-stat="residents"></dd>
+          </div>
+          <div class="stat">
+            <dt>Reports</dt>
+            <dd data-stat="complaints"></dd>
+          </div>
+          <div class="stat">
+            <dt>Resolved reports</dt>
+            <dd data-stat="resolved"></dd>
+          </div>
+          <div class="stat">
+            <dt>Average score / 100</dt>
+            <dd data-stat="average_score"></dd>
+          </div>
+        </dl>
+        <p id="stats-caption" class="caption">Counted from illustrative demo records, not official measurements.</p>
+      </section>
+
+      <section id="map-section" class="section" aria-labelledby="map-title">
+        <div class="section-head">
+          <div>
+            <p class="eyebrow">THE CITY, IN CONTEXT</p>
+            <h2 id="map-title">Neighborhood signals</h2>
+          </div>
+          <div class="map-toggle">
+            <button type="button" data-map-mode="places" aria-pressed="true" disabled>Places</button>
+            <button type="button" data-map-mode="heat" aria-pressed="false" disabled>Heatmap</button>
+            <select id="map-category" class="filter-select" aria-label="Filter map category" disabled>
+              <option value="">All categories</option>
+            </select>
+          </div>
+        </div>
+        <div class="map" role="region" aria-label="Map of neighborhoods and reports"></div>
+        <p class="caption" aria-live="polite">Loading map records…</p>
+      </section>
+
+      <section class="section" aria-labelledby="explore-title">
+        <div class="section-head">
+          <div>
+            <p class="eyebrow">START WITH A PLACE</p>
+            <h2 id="explore-title">Explore Ankara</h2>
+          </div>
+          <div class="filters">
+            <select id="neighborhood-select" class="filter-select" aria-label="Choose a neighborhood" disabled>
+              <option>Loading…</option>
+            </select>
+            <a class="text-link" href="explore.html">All neighborhoods ↗</a>
+          </div>
         </div>
 
-        <div class="field">
-          <label class="field__label" for="neighborhood-select">Choose a neighborhood</label>
-          <select id="neighborhood-select" class="select" disabled>
-            <option>Loading…</option>
-          </select>
-        </div>
-      </header>
-
-      <section aria-label="Selected neighborhood">
         <p id="neighborhood-status" class="status" role="status">Loading neighborhood…</p>
 
         <article id="neighborhood-card" class="card neighborhood-card" hidden>
           <div>
-            <p class="neighborhood-card__location" data-field="location"></p>
-            <h2 class="neighborhood-card__name" data-field="name"></h2>
-            <p class="neighborhood-card__description" data-field="description"></p>
-            <a class="neighborhood-card__link" href="neighborhood.html" data-field="detailsLink">View detailed ratings</a>
+            <p class="eyebrow" data-field="location"></p>
+            <h3 class="neighborhood-card__name" data-field="name"></h3>
+            <p data-field="description"></p>
+            <a class="text-button" href="neighborhood.html" data-field="detailsLink">Neighborhood details <svg class="icon" aria-hidden="true"><use href="../assets/icons.svg#arrow-up-right"></use></svg></a>
           </div>
-
-          <div class="neighborhood-card__rating">
-            <div class="rating-badge" data-field="ratingBadge">
-              <p class="rating-badge__score">
-                <span class="rating-badge__value" data-field="overallRating"></span>
-                <span class="rating-badge__scale">/ 100</span>
-              </p>
-              <p class="rating-badge__level" data-field="ratingLevel"></p>
-            </div>
-            <p class="neighborhood-card__rating-label">Overall rating</p>
-            <p class="neighborhood-card__rating-note">Weighted average of safety, cleanliness, facilities, transportation, environment and community.</p>
+          <div class="rating-badge" data-field="ratingBadge">
+            <span>Overall rating</span>
+            <span><b class="rating-badge__value" data-field="overallRating"></b> / 100</span>
+            <span class="rating-badge__level" data-field="ratingLevel"></span>
           </div>
-
-          <p class="demo-note">Ratings are based on demo data and are not official measurements.</p>
         </article>
+
+        <div id="featured" class="cards"></div>
+        <p class="caption">Ratings are based on demo data and are not official measurements.</p>
       </section>
-    </div>
-  </main>
+
+      <section class="section" aria-labelledby="community-title">
+        <div class="section-head">
+          <div>
+            <p class="eyebrow">FROM THE COMMUNITY</p>
+            <h2 id="community-title">Local conversations</h2>
+          </div>
+          <a class="text-link" href="community.html">Join the discussion ↗</a>
+        </div>
+        <div id="latest-posts" class="posts" aria-busy="true"></div>
+        <p class="caption">Seeded discussions are illustrative demo records, not posts by real residents.</p>
+      </section>
+    </main>
+    <div data-footer></div>
+  </div>
 </body>
 </html>

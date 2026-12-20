@@ -6,6 +6,7 @@
   <title>Municipality dashboard · Neighborhoodly</title>
   <meta name="description" content="Overview of submitted complaints and their current status for municipality representatives.">
 
+  <script src="../js/theme-init.js"></script>
   <link rel="stylesheet" href="../css/variables.css">
   <link rel="stylesheet" href="../css/main.css">
   <link rel="stylesheet" href="../css/layout.css">
@@ -19,8 +20,8 @@
 <body>
   <div data-topbar></div>
 
-  <main class="page">
-    <div class="container">
+  <div class="container">
+    <main>
       <section class="section dashboard" aria-labelledby="dashboard-title">
         <div class="section-head">
           <div>
@@ -51,15 +52,22 @@
             </div>
           </dl>
 
-          <div class="card category-card">
+          <div class="card">
             <h2>Status distribution</h2>
-            <p id="status-distribution" class="category-card__summary"></p>
+            <p id="status-distribution"></p>
             <h2>Reports by category</h2>
             <ol id="category-list" class="category-list"></ol>
           </div>
 
           <ul id="complaint-list" class="admin-list" aria-label="Submitted reports"></ul>
           <p class="caption">Seeded reports are illustrative demo records, not official municipality data.</p>
+
+          <div id="user-access" class="user-access" hidden>
+            <h2>Residents and access</h2>
+            <p class="caption" role="status"></p>
+            <ul aria-label="Accounts"></ul>
+            <p class="caption">Seeded accounts are demo accounts, not real people.</p>
+          </div>
         </div>
 
         <template id="complaint-row-template">
@@ -68,11 +76,21 @@
               <b></b>
               <small></small>
             </div>
-            <span class="admin-row__status">Status <span class="tag"></span></span>
+            <label>Status <select name="status"></select></label>
+            <label>
+              Priority
+              <select name="priority">
+                <option>Low</option>
+                <option>Medium</option>
+                <option>High</option>
+                <option>Critical</option>
+              </select>
+            </label>
           </li>
         </template>
       </section>
-    </div>
-  </main>
+    </main>
+    <div data-footer></div>
+  </div>
 </body>
 </html>

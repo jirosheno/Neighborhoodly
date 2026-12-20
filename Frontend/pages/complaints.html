@@ -6,6 +6,7 @@
   <title>Complaints · Neighborhoodly</title>
   <meta name="description" content="Browse reported neighborhood problems in Ankara by category and location.">
 
+  <script src="../js/theme-init.js"></script>
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin>
   <link rel="stylesheet" href="../css/variables.css">
   <link rel="stylesheet" href="../css/main.css">
@@ -21,12 +22,12 @@
 <body>
   <div data-topbar></div>
 
-  <main class="page">
-    <div class="container">
-      <section class="section complaints" aria-labelledby="complaints-title">
+  <div class="container">
+    <main>
+      <section class="section" aria-labelledby="complaints-title">
         <div class="section-head">
           <div>
-            <p class="eyebrow">MAKE LOCAL ISSUES VISIBLE</p>
+            <p class="eyebrow">REPORTS AROUND ANKARA</p>
             <h1 id="complaints-title">Complaints</h1>
           </div>
           <div class="filters">
@@ -46,6 +47,7 @@
             <select id="complaint-neighborhood" class="filter-select" aria-label="Filter by neighborhood" disabled>
               <option value="">All neighborhoods</option>
             </select>
+            <a class="text-link" href="#submit-report">Submit a report ↓</a>
           </div>
         </div>
 
@@ -55,7 +57,7 @@
             <p class="caption">Reported locations, including publicly shared ones. © OpenStreetMap contributors.</p>
           </div>
           <div class="card">
-            <h2>Your reports</h2>
+            <h2 id="complaint-list-title">Your reports</h2>
             <div id="complaint-list" aria-live="polite" aria-busy="true"></div>
           </div>
         </div>
@@ -69,7 +71,50 @@
           </article>
         </template>
       </section>
-    </div>
-  </main>
+
+      <section id="submit-report" class="section" aria-labelledby="submit-report-title">
+        <div class="section-head">
+          <div>
+            <p class="eyebrow">MAKE LOCAL ISSUES VISIBLE</p>
+            <h2 id="submit-report-title">Submit a private report</h2>
+          </div>
+        </div>
+
+        <div class="complaint-layout complaint-layout--form">
+          <form class="card form">
+            <label>Neighborhood
+              <select name="neighborhood_id" required disabled>
+                <option value="">Loading…</option>
+              </select>
+            </label>
+            <label>Category
+              <select name="category">
+                <option>Street lighting</option>
+                <option>Waste and cleanliness</option>
+                <option>Noise</option>
+                <option>Road maintenance</option>
+                <option>Public transportation</option>
+                <option>Traffic and parking</option>
+                <option>Safety</option>
+                <option>Green spaces</option>
+                <option>Public infrastructure</option>
+                <option>Other</option>
+              </select>
+            </label>
+            <label>Title<input name="title" minlength="3" maxlength="150" required></label>
+            <label>Description<textarea name="description" minlength="5" maxlength="3000" required></textarea></label>
+            <div class="form__row">
+              <label>Latitude<input name="lat" type="number" step="any" min="-90" max="90" required></label>
+              <label>Longitude<input name="lon" type="number" step="any" min="-180" max="180" required></label>
+            </div>
+            <button class="button" type="submit">Submit report</button>
+            <p class="caption" role="status">Click on the map to choose a location. Your report details are private to you and authorized reviewers.</p>
+          </form>
+          <div class="map" role="region" aria-label="Map for choosing the report location"></div>
+        </div>
+      </section>
+    </main>
+    <div data-footer></div>
+  </div>
 </body>
 </html>

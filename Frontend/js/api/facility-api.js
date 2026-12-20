@@ -16,7 +16,7 @@ const MOCK_AREAS = [
   { id: 5, name: 'Bahçelievler', lat: 39.923, lon: 32.824, facilityCount: 2 },
 ];
 
-const MOCK_FACILITIES = MOCK_AREAS.flatMap((area) =>
+export const MOCK_FACILITIES = MOCK_AREAS.flatMap((area) =>
   MOCK_TYPES.slice(0, area.facilityCount).map((type, index) => ({
     id: area.id * 10 + index,
     name: `${area.name} ${type.name}`,
@@ -29,8 +29,10 @@ const MOCK_FACILITIES = MOCK_AREAS.flatMap((area) =>
   })),
 );
 
+// Returns the facilities of every neighborhood when no id is given.
 export function getFacilities(neighborhoodId) {
-  return apiClient.get(`/facilities?neighborhood_id=${encodeURIComponent(neighborhoodId)}`, {
-    mock: () => MOCK_FACILITIES.filter((item) => item.neighborhood_id === Number(neighborhoodId)),
+  const query = neighborhoodId ? `?neighborhood_id=${encodeURIComponent(neighborhoodId)}` : '';
+  return apiClient.get(`/facilities${query}`, {
+    mock: () => MOCK_FACILITIES.filter((item) => !neighborhoodId || item.neighborhood_id === Number(neighborhoodId)),
   });
 }

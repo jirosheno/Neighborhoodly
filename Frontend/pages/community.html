@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Community · Neighborhoodly</title>
+  <meta name="description" content="Public neighborhood discussions around Kızılay, Ankara.">
+
+  <script src="../js/theme-init.js"></script>
+  <link rel="stylesheet" href="../css/variables.css">
+  <link rel="stylesheet" href="../css/main.css">
+  <link rel="stylesheet" href="../css/layout.css">
+  <link rel="stylesheet" href="../css/components.css">
+  <link rel="stylesheet" href="../css/pages/community.css">
+  <link rel="stylesheet" href="../css/resposive.css">
+
+  <script type="module" src="../js/main.js"></script>
+  <script type="module" src="../js/pages/community.js"></script>
+</head>
+<body>
+  <div data-topbar></div>
+
+  <div class="container">
+    <main>
+      <section class="section" aria-labelledby="community-title">
+        <div class="section-head">
+          <div>
+            <p class="eyebrow">PUBLIC DISCUSSIONS</p>
+            <h1 id="community-title">Community notes</h1>
+          </div>
+          <div class="filters">
+            <input id="post-search" class="filter-input" placeholder="Search discussions…" aria-label="Search discussions">
+            <select id="post-district" class="filter-select" aria-label="Filter by district" disabled>
+              <option value="">All districts</option>
+            </select>
+            <select id="post-neighborhood" class="filter-select" aria-label="Filter by neighborhood" disabled>
+              <option value="">All neighborhoods</option>
+            </select>
+            <select id="post-category" class="filter-select" aria-label="Filter by topic">
+              <option value="">All topics</option>
+              <option>Traffic</option>
+              <option>Public transportation</option>
+              <option>Safety</option>
+              <option>Cleanliness</option>
+              <option>Facilities</option>
+              <option>Green spaces</option>
+              <option>General</option>
+            </select>
+          </div>
+        </div>
+
+        <form id="post-form" class="card form post-form">
+          <h2>Start a neighborhood discussion</h2>
+          <select name="neighborhood_id" aria-label="Neighborhood" required disabled>
+            <option value="">Loading…</option>
+          </select>
+          <select name="category" aria-label="Topic">
+            <option>General</option>
+            <option>Traffic</option>
+            <option>Public transportation</option>
+            <option>Safety</option>
+            <option>Cleanliness</option>
+            <option>Facilities</option>
+            <option>Green spaces</option>
+          </select>
+          <textarea name="body" maxlength="2000" placeholder="Share a local question or observation…" aria-label="Your question or observation" required></textarea>
+          <label>Attach an image (PNG, JPEG or WebP, max 2 MB)<input name="image" type="file" accept="image/png,image/jpeg,image/webp"></label>
+          <button class="button" type="submit">Post discussion</button>
+          <p class="caption" role="status"></p>
+          <p class="caption">You need a resident account to post or reply. Please follow the Community Rules.</p>
+        </form>
+
+        <div id="post-list" class="posts" aria-live="polite" aria-busy="true">
+          <p class="caption">Loading discussions…</p>
+        </div>
+        <p class="caption">Seeded discussions are illustrative demo records, not posts by real residents.</p>
+      </section>
+    </main>
+    <div data-footer></div>
+  </div>
+</body>
+</html>

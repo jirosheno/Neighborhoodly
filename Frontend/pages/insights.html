@@ -4,8 +4,9 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Insights · Neighborhoodly</title>
-  <meta name="description" content="The most frequently reported problems and quality scores for neighborhoods around Kızılay, Ankara.">
+  <meta name="description" content="Compare neighborhood quality and see complaint trends and the most reported problems in Ankara.">
 
+  <script src="../js/theme-init.js"></script>
   <link rel="stylesheet" href="../css/variables.css">
   <link rel="stylesheet" href="../css/main.css">
   <link rel="stylesheet" href="../css/layout.css">
@@ -19,30 +20,37 @@
 <body>
   <div data-topbar></div>
 
-  <main class="page">
-    <div class="container insights">
-      <section class="section" aria-labelledby="problems-title">
+  <div class="container">
+    <main>
+      <section class="section" aria-labelledby="insights-title">
         <div class="section-head">
           <div>
-            <p class="eyebrow">MAKE LOCAL ISSUES VISIBLE</p>
-            <h1 id="problems-title">Most reported problems</h1>
-          </div>
-          <div class="filters">
-            <select id="insights-neighborhood" class="filter-select" aria-label="Filter by neighborhood" disabled>
-              <option value="">All neighborhoods</option>
-            </select>
+            <p class="eyebrow">THE CITY AT A GLANCE</p>
+            <h1 id="insights-title">Neighborhood insights</h1>
           </div>
         </div>
-
-        <div class="card category-card">
-          <h2>Reports by category</h2>
-          <p id="category-summary" class="category-card__summary" aria-live="polite">Loading reports…</p>
-          <ol id="category-list" class="category-list"></ol>
-        </div>
-        <p class="caption">Counted from publicly shared reports. Seeded reports are illustrative demo records, not official municipality data.</p>
+        <dl id="stats" class="stats">
+          <div class="stat">
+            <dt>Reports</dt>
+            <dd data-stat="complaints"></dd>
+          </div>
+          <div class="stat">
+            <dt>Resolved reports</dt>
+            <dd data-stat="resolved"></dd>
+          </div>
+          <div class="stat">
+            <dt>Average score / 100</dt>
+            <dd data-stat="average_score"></dd>
+          </div>
+          <div class="stat">
+            <dt>Most reported problem</dt>
+            <dd id="top-problem" class="stat__text"></dd>
+          </div>
+        </dl>
+        <p id="stats-caption" class="caption">All neighborhoods together. Counted from illustrative demo records, not official measurements.</p>
       </section>
 
-      <section class="section insights-scores" aria-labelledby="scores-title">
+      <section class="section" aria-labelledby="scores-title">
         <div class="section-head">
           <div>
             <p class="eyebrow">NEIGHBORHOOD INSIGHTS</p>
@@ -52,7 +60,84 @@
         <div id="quality-chart" class="chart-frame" role="region" aria-label="Neighborhood quality comparison chart"></div>
         <p class="caption">Calculated from this platform’s SQLite records using the published six-dimension weighting. Seeded scores and reports are illustrative and are not official measurements.</p>
       </section>
-    </div>
-  </main>
+
+      <section class="section" aria-labelledby="comparison-title">
+        <div class="section-head">
+          <div>
+            <p class="eyebrow">SIDE BY SIDE</p>
+            <h2 id="comparison-title">Compare neighborhoods</h2>
+          </div>
+          <select id="comparison-criterion" class="filter-select" aria-label="Choose a quality criterion" disabled>
+            <option value="safety">Safety</option>
+            <option value="cleanliness">Cleanliness</option>
+            <option value="transportation">Transportation</option>
+            <option value="environment">Environment</option>
+            <option value="facilities">Facilities</option>
+            <option value="community">Community</option>
+          </select>
+        </div>
+        <div class="card chart-card">
+          <h3 id="comparison-heading">Scores by criterion</h3>
+          <p id="comparison-summary" aria-live="polite">Loading scores…</p>
+          <ol id="comparison-list" class="category-list"></ol>
+          <details id="comparison-details" hidden>
+            <summary>View all scores as a table</summary>
+            <div class="table-scroll" tabindex="0" role="region" aria-labelledby="comparison-title">
+              <table id="comparison-table" class="data-table"></table>
+            </div>
+          </details>
+        </div>
+        <p class="caption">Scores are out of 100. Demo data: seeded scores are illustrative, not official measurements.</p>
+      </section>
+
+      <section class="section" aria-labelledby="problems-title">
+        <div class="section-head">
+          <div>
+            <p class="eyebrow">MAKE LOCAL ISSUES VISIBLE</p>
+            <h2 id="problems-title">Most reported problems</h2>
+          </div>
+          <select id="insights-neighborhood" class="filter-select" aria-label="Filter by neighborhood" disabled>
+            <option value="">All neighborhoods</option>
+          </select>
+        </div>
+        <div class="card chart-card">
+          <h3>Reports by category</h3>
+          <p id="category-summary" aria-live="polite">Loading reports…</p>
+          <ol id="category-list" class="category-list"></ol>
+        </div>
+        <p class="caption">Counted from publicly shared reports. Demo data: seeded reports are illustrative records, not official municipality data.</p>
+      </section>
+
+      <section class="section" aria-labelledby="trends-title">
+        <div class="section-head">
+          <div>
+            <p class="eyebrow">OVER TIME</p>
+            <h2 id="trends-title">Complaint trends</h2>
+          </div>
+          <div class="filters">
+            <select id="trend-neighborhood" class="filter-select" aria-label="Filter trends by neighborhood" disabled>
+              <option value="">All neighborhoods</option>
+            </select>
+            <select id="trend-category" class="filter-select" aria-label="Filter trends by category" disabled>
+              <option value="">All categories</option>
+            </select>
+          </div>
+        </div>
+        <div class="card chart-card">
+          <h3>Reports per month</h3>
+          <p id="trend-summary" aria-live="polite">Loading reports…</p>
+          <ol id="trend-chart" class="trend"></ol>
+          <details id="trend-details" hidden>
+            <summary>View as a table</summary>
+            <div class="table-scroll" tabindex="0" role="region" aria-labelledby="trends-title">
+              <table id="trend-table" class="data-table"></table>
+            </div>
+          </details>
+        </div>
+        <p class="caption"><span id="trend-source">Counted from publicly shared reports in the last six months.</span> Demo data: seeded reports are illustrative records, not official municipality data.</p>
+      </section>
+    </main>
+    <div data-footer></div>
+  </div>
 </body>
 </html>

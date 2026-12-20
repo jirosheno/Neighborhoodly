@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Explore · Neighborhoodly</title>
+  <meta name="description" content="Search and compare Ankara neighborhoods by district, overall score and quality strength.">
+
+  <script src="../js/theme-init.js"></script>
+  <link rel="stylesheet" href="../css/variables.css">
+  <link rel="stylesheet" href="../css/main.css">
+  <link rel="stylesheet" href="../css/layout.css">
+  <link rel="stylesheet" href="../css/components.css">
+  <link rel="stylesheet" href="../css/resposive.css">
+
+  <script type="module" src="../js/main.js"></script>
+  <script type="module" src="../js/pages/explore.js"></script>
+</head>
+<body>
+  <div data-topbar></div>
+
+  <div class="container">
+    <main>
+      <section class="section" aria-labelledby="explore-title">
+        <div class="section-head">
+          <div>
+            <p class="eyebrow">ANKARA · NEIGHBORHOOD INDEX</p>
+            <h1 id="explore-title">Every neighborhood has a story.</h1>
+          </div>
+          <div class="filters">
+            <input id="area-search" class="filter-input" type="search" placeholder="Search neighborhoods…" aria-label="Search neighborhoods">
+            <select id="district-filter" class="filter-select" aria-label="Filter by district">
+              <option value="">All districts</option>
+            </select>
+            <select id="score-filter" class="filter-select" aria-label="Minimum quality score">
+              <option value="0">Any score</option>
+              <option value="65">65+</option>
+              <option value="70">70+</option>
+              <option value="75">75+</option>
+              <option value="80">80+</option>
+            </select>
+            <select id="dimension-filter" class="filter-select" aria-label="Filter by quality strength">
+              <option value="">All dimensions</option>
+              <option value="safety">Safety</option>
+              <option value="cleanliness">Cleanliness</option>
+              <option value="transportation">Transportation</option>
+              <option value="environment">Environment</option>
+              <option value="facilities">Facilities</option>
+              <option value="community">Community</option>
+            </select>
+          </div>
+        </div>
+        <div id="all-cards" class="cards" aria-live="polite" aria-busy="true"></div>
+        <p class="caption">Neighborhood index values are illustrative demo data, not official measurements.</p>
+      </section>
+    </main>
+    <div data-footer></div>
+  </div>
+</body>
+</html>

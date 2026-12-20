@@ -1,0 +1,21 @@
+.profile-form {
+  max-width: 760px;
+}
+
+.avatar {
+  width: 96px;
+  height: 96px;
+  border: 2px solid var(--color-border);
+  border-radius: 50%;
+  object-fit: cover;
+}
+
+.activity {
+  margin-top: 14px;
+  overflow-wrap: anywhere;
+}
+
+.activity h3 {
+  margin-top: 18px;
+  font: 700 15px var(--font-family-base);
+}

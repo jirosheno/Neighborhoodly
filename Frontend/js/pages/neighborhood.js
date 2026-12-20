@@ -1,40 +1,15 @@
 import { getNeighborhoods, getNeighborhoodById } from '../api/neighborhood-api.js';
 import { createFacilitiesSection } from '../components/facilities-section.js';
 import { DEFAULT_NEIGHBORHOOD_ID } from '../config.js';
-import { RATING_CRITERIA, getRatingLevel } from '../utils/helpers.js';
-
-const CRITERIA_INFO = {
-  safety: {
-    label: 'Safety',
-    description: 'How safe the streets feel, including lighting and traffic.',
-  },
-  cleanliness: {
-    label: 'Cleanliness',
-    description: 'Waste collection and the upkeep of streets and public areas.',
-  },
-  facilities: {
-    label: 'Facilities and services',
-    description: 'Access to schools, healthcare, shops and public services.',
-  },
-  transportation: {
-    label: 'Transportation',
-    description: 'Public transport connections and ease of getting around.',
-  },
-  environment: {
-    label: 'Environment',
-    description: 'Green areas, air quality and noise levels.',
-  },
-  community: {
-    label: 'Community',
-    description: 'Local participation and how connected residents feel.',
-  },
-};
+import { RATING_CRITERIA, getRatingLevel } from '../utils/rating-criteria.js';
 
 const select = document.getElementById('neighborhood-select');
 const statusElement = document.getElementById('details-status');
 const content = document.getElementById('details-content');
 const criteriaList = document.getElementById('criteria-list');
 const criterionTemplate = document.getElementById('criterion-template');
+const recentReports = document.getElementById('recent-reports');
+const recentDiscussions = document.getElementById('recent-discussions');
 const fields = Object.fromEntries(
   [...content.querySelectorAll('[data-field]')].map((element) => [element.dataset.field, element]),
 );
@@ -55,24 +30,25 @@ function setContentLoading(isLoading) {
   content.setAttribute('aria-busy', String(isLoading));
 }
 
-function renderSummary(neighborhood) {
-  const level = getRatingLevel(neighborhood.overall);
+function renderSummary({ district, name, description, overall }) {
+  const level = getRatingLevel(overall);
 
-  fields.location.textContent = `${neighborhood.district}, Ankara`;
-  fields.name.textContent = neighborhood.name;
-  fields.overallRating.textContent = neighborhood.overall;
+  fields.location.textContent = `${district} · ILLUSTRATIVE INDEX`;
+  fields.name.textContent = name;
+  fields.description.textContent = description;
+  fields.overallRating.textContent = overall;
   fields.ratingLevel.textContent = level.label;
-  fields.ratingBadge.className = `rating-badge rating-badge--${level.key}`;
+  fields.ratingBadge.className = `rating-badge level--${level.key}`;
 }
 
 function describeCriteria(scores, score) {
   // Several criteria can share the same rating, so all of them are listed.
-  const labels = RATING_CRITERIA.filter((key) => scores[key] === score).map((key) => CRITERIA_INFO[key].label);
+  const labels = RATING_CRITERIA.filter(({ key }) => scores[key] === score).map(({ label }) => label);
   return `${labels.join(', ')} (${score})`;
 }
 
 function renderHighlights(scores) {
-  const values = RATING_CRITERIA.map((key) => scores[key]);
+  const values = RATING_CRITERIA.map(({ key }) => scores[key]);
   const highest = Math.max(...values);
   const lowest = Math.min(...values);
 
@@ -81,22 +57,37 @@ function renderHighlights(scores) {
   fields.weakest.textContent = describeCriteria(scores, lowest);
 }
 
-function createCriterionItem(key, score) {
-  const { label, description } = CRITERIA_INFO[key];
+function createCriterionItem({ label, description }, score) {
   const level = getRatingLevel(score);
   const item = criterionTemplate.content.firstElementChild.cloneNode(true);
 
-  item.classList.add(`criterion--${level.key}`);
   item.querySelector('.criterion__name').textContent = label;
   item.querySelector('.criterion__description').textContent = description;
-  item.querySelector('.criterion__fill').style.width = `${score}%`;
-  item.querySelector('.criterion__value').textContent = score;
-  item.querySelector('.criterion__level').textContent = level.label;
+  item.querySelector('.criterion__bar i').style.width = `${score}%`;
+  item.querySelector('.criterion__score').textContent = `${score}/100`;
+  item.querySelector('.level-tag').textContent = level.label;
+  item.querySelector('.level-tag').classList.add(`level--${level.key}`);
   return item;
 }
 
 function renderCriteria(scores) {
-  criteriaList.replaceChildren(...RATING_CRITERIA.map((key) => createCriterionItem(key, scores[key])));
+  criteriaList.replaceChildren(...RATING_CRITERIA.map((criterion) => createCriterionItem(criterion, scores[criterion.key])));
+}
+
+function renderLines(list, lines, emptyText) {
+  list.replaceChildren(
+    ...(lines.length > 0 ? lines : [emptyText]).map((text) => {
+      const item = document.createElement('li');
+      item.textContent = text;
+      return item;
+    }),
+  );
+}
+
+function renderActivity({ recent_reports: reports, discussions }) {
+  const reportLines = reports.map(({ category, status }) => `${category} · ${status}`);
+  renderLines(recentReports, reportLines, 'No public reports.');
+  renderLines(recentDiscussions, discussions.map(({ body }) => body), 'No posts yet.');
 }
 
 async function loadNeighborhood(id) {
@@ -119,6 +110,7 @@ async function loadNeighborhood(id) {
     renderSummary(neighborhood);
     renderHighlights(neighborhood.scores);
     renderCriteria(neighborhood.scores);
+    renderActivity(neighborhood);
     document.title = `${neighborhood.name} quality details · Neighborhoodly`;
     statusElement.hidden = true;
     content.hidden = false;

@@ -1,5 +1,5 @@
-const DEFAULT_CENTER = [39.92, 32.85];
-const DEFAULT_ZOOM = 11;
+import { createBaseMap } from './base-map.js';
+
 const MAX_FIT_ZOOM = 15;
 const PIN_STYLE = { radius: 7, color: '#f28a45', fillColor: '#f28a45', fillOpacity: 0.8 };
 
@@ -17,23 +17,12 @@ function createPopup({ title, category, neighborhood }) {
 }
 
 export function createComplaintMap(container) {
-  // Leaflet comes from a CDN, so it can be missing.
-  const L = window.L;
-  if (!L) {
-    const message = document.createElement('p');
-    message.className = 'caption';
-    message.textContent = 'The map library is unavailable. The report list remains usable.';
-    container.replaceWith(message);
+  const map = createBaseMap(container, 'The map library is unavailable. The report list remains usable.');
+  if (!map) {
     return { showReports() {} };
   }
 
-  const map = L.map(container, { scrollWheelZoom: false }).setView(DEFAULT_CENTER, DEFAULT_ZOOM);
-  L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
-    attribution: '© OpenStreetMap contributors',
-    maxZoom: 19,
-    minZoom: 3,
-    detectRetina: true,
-  }).addTo(map);
+  const L = window.L;
   const pins = L.featureGroup().addTo(map);
 
   function showReports(reports) {
