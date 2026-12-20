@@ -345,6 +345,11 @@ class AssistantIn(BaseModel):
     conversation_id: int | None = Field(default=None, gt=0)
     language: str = Field(default='en', pattern='^(en|tr)$')
 
+class AssistantIn(BaseModel):
+    question: str = Field(min_length=1, max_length=1000)
+    conversation_id: int | None = Field(default=None, gt=0)
+    language: str = Field(default='en', pattern='^(en|tr)$')
+
 class ProfileUpdate(BaseModel):
     name: str = Field(min_length=1, max_length=100)
     bio: str = Field(default='', max_length=500)
@@ -751,3 +756,169 @@ def delete_comment(comment_id: int, request: Request, s: Session=Depends(db), cs
         s.delete(c)
     s.commit()
     return {'ok': True}
+
+@app.post('/api/assistant')
+def assistant(data: AssistantIn, request: Request, s: Session=Depends(db), csrf=Depends(check_csrf)):
+    question = data.question.strip()
+    q = question.casefold()
+    ns = s.query(Neighborhood).all()
+    cs = s.query(Complaint).all()
+    answer = answer_question(q, ns, cs, s)
+    answer += '\n\nSeeded platform records and index values are illustrative, not official measurements.'
+    if data.language == 'tr':
+        answer = assistant_answer_tr(answer)
+    uid = request.session.get('uid')
+    user = s.get(User, uid) if uid else None
+    conversation = None
+    if user and user.active:
+        if data.conversation_id:
+            conversation = s.query(AssistantConversation).filter_by(id=data.conversation_id, user_id=user.id).first()
+            if not conversation:
+                raise HTTPException(404, 'Conversation not found.')
+        else:
+            conversation = AssistantConversation(user_id=user.id, title=question[:120])
+            s.add(conversation)
+            s.flush()
+        s.add(AssistantMessage(conversation_id=conversation.id, role='user', content=question))
+        s.add(AssistantMessage(conversation_id=conversation.id, role='assistant', content=answer))
+        conversation.updated_at = utcnow()
+        if conversation.title == 'Neighborhood question':
+            conversation.title = question[:120]
+        s.commit()
+    return {'answer': answer, 'conversation_id': conversation.id if conversation else None}
+
+def assistant_answer_tr(answer: str) -> str:
+    """Translate assistant presentation strings while leaving rule matching/data untouched."""
+    import re
+    patterns = [
+        (r'No category currently meets the recurring issue rule of five reports in one neighborhood within seven days\.',
+            'Son yedi gün içinde bir mahallede beş bildirim eşiğini karşılayan yinelenen kategori yok.'),
+        (r'(.+) has (\d+) reports in (.+) in the last seven days, meeting the recurring issue threshold\.',
+            r'Son yedi günde \1 için \3 kategorisinde \2 bildirim var; yinelenen sorun eşiği karşılanıyor.'),
+        (r'There is not enough dated complaint history in both comparison periods to identify a reliable increase\.',
+            'Güvenilir bir artışı belirlemek için iki karşılaştırma döneminde yeterli tarihli bildirim verisi yok.'),
+        (r'Alert: (.+) rose by (\d+) reports, meeting the platform signal rule of at least three additional reports and a 50% increase\.',
+            r'Uyarı: \1 bildirimleri \2 arttı; en az üç ek bildirim ve yüzde 50 artış ölçütü karşılandı.'),
+        (r'No category meets the significant increase rule \(at least three more reports and a 50% rise\)\. The largest change is (.+) at ([+-]?\d+)\.',
+            r'Hiçbir kategori belirgin artış ölçütünü (en az üç ek bildirim ve yüzde 50 artış) karşılamıyor. En büyük değişim \1 kategorisinde: \2.'),
+        (r'There are no unresolved reports in the current dataset\.',
+            'Mevcut veri kümesinde sonuçlanmamış bildirim yok.'),
+        (r'(.+) currently has the most unresolved reports: (\d+)\.',
+            r'Sonuçlanmamış bildirim sayısı şu anda en yüksek olan mahalle \1: \2 bildirim.'),
+        (r'Facility information is not available in the current dataset\.',
+            'Mevcut veri kümesinde tesis bilgisi bulunmuyor.'),
+        (r'Current illustrative facility listings include (.+)\. Verify service availability with the relevant district municipality\.',
+            r'Mevcut temsili tesis kayıtları şunları içeriyor: \1. Hizmet durumunu ilgili ilçe belediyesinden doğrulayın.'),
+        (r'I could not match that service to the current facility listings\.',
+            'Bu hizmeti mevcut tesis kayıtlarıyla eşleştiremedim.'),
+        (r'Investigation candidates from the illustrative index: (.+)\.',
+            r'Temsilî endekse göre incelenebilecek alanlar: \1.'),
+        (r'Consider validating improvement opportunities for (.+) in (.+), the lowest illustrative dimension \((\d+)/100\)\. This is a starting point for investigation, not a verified assessment\.',
+            r'En düşük temsilî boyut olan \2 bölgesindeki \1 için iyileştirme seçeneklerini doğrulamayı değerlendirin (\3/100). Bu, doğrulanmış bir değerlendirme değil, inceleme başlangıç noktasıdır.'),
+        (r'No dimension is below 50 in the current illustrative index, so the score rule does not flag an investigation candidate\.',
+            'Mevcut temsilî endekste 50 puanın altında boyut yok; bu nedenle puan kuralı inceleme adayı göstermiyor.'),
+        (r'(.+) scores (\d+(?:\.\d+)?) and (.+) scores (\d+(?:\.\d+)?) for (.+) in the current illustrative index\.',
+            r'Mevcut temsilî endekste \1 için \5 puanı \2, \3 için \5 puanı \4.'),
+        (r'(.+) \((.+)\) has the (lowest|highest) (.+) score in the current illustrative index: (\d+(?:\.\d+)?)/100\.',
+            lambda m: f'Mevcut temsilî endekste {m.group(4)} puanı en {"düşük" if m.group(3) == "lowest" else "yüksek"} olan yer {m.group(1)} ({m.group(2)}): {m.group(5)}/100.'),
+        (r'There are no complaint records to summarize yet\.',
+            'Özetlenecek bildirim kaydı henüz yok.'),
+        (r'The most recorded category is (.+) \((\d+) report\(s\)\)\. The seeded records are illustrative, not official reports\.',
+            r'En çok kaydedilen kategori \1 (\2 bildirim). Tohumlanmış kayıtlar resmî değil, temsilîdir.'),
+        (r'Neighborhoodly currently covers (.+)\. Scores and reports are illustrative\.',
+            r'Neighborhoodly şu mahalleleri kapsıyor: \1. Puanlar ve bildirimler temsilîdir.'),
+        (r"I'm designed to help with Neighborhoodly, including neighborhoods, local services, complaints, community discussions, and area insights\. I can't assist with unrelated topics\.",
+            'Mahalleler, yerel hizmetler, bildirimler, topluluk sohbetleri ve bölge içgörüleri konusunda Neighborhoodly ile ilgili yardım sunabilirim. İlgisiz konularda yardımcı olamıyorum.'),
+        (r'Seeded platform records and index values are illustrative, not official measurements\.',
+            'Platformdaki örnek kayıtlar ve endeks değerleri temsilidir; resmî ölçüm değildir.'),
+    ]
+    for pattern, replacement in patterns:
+        answer = re.sub(pattern, replacement, answer)
+    # Translate remaining stable prose fragments without changing proper names or user text.
+    return answer.replace('Neighborhood index values are illustrative.', 'Mahalle endeks değerleri temsilidir.')
+
+def answer_question(q: str, ns: list[Neighborhood], cs: list[Complaint], s: Session) -> str:
+    dimensions = {'safety': 'safety', 'cleanliness': 'cleanliness', 'transport': 'transportation', 'environment': 'environment', 'facility': 'facilities', 'community': 'community satisfaction'}
+    if any(word in q for word in ['recurring', 'repeat', 'repeated']):
+        cutoff = utcnow() - timedelta(days=7)
+        counts = {}
+        for c in cs:
+            if c.created_at >= cutoff:
+                key = (c.neighborhood_id, c.category)
+                counts[key] = counts.get(key, 0) + 1
+        recurring = [(s.get(Neighborhood, nid), cat, count) for (nid, cat), count in counts.items() if count >= 5]
+        if not recurring:
+            return 'No category currently meets the recurring issue rule of five reports in one neighborhood within seven days.'
+        area, category, count = max(recurring, key=lambda row: row[2])
+        return f'{area.name} has {count} reports in {category} in the last seven days, meeting the recurring issue threshold.'
+    if any(word in q for word in ['trend', 'increasing', 'increase', 'alert']):
+        now = utcnow()
+        recent = [c for c in cs if c.created_at >= now - timedelta(days=7)]
+        previous = [c for c in cs if now - timedelta(days=14) <= c.created_at < now - timedelta(days=7)]
+        if not recent or not previous:
+            return 'There is not enough dated complaint history in both comparison periods to identify a reliable increase.'
+        current_counts, previous_counts = {}, {}
+        for c in recent:
+            current_counts[c.category] = current_counts.get(c.category, 0) + 1
+        for c in previous:
+            previous_counts[c.category] = previous_counts.get(c.category, 0) + 1
+        category = max(current_counts, key=lambda key: current_counts[key] - previous_counts.get(key, 0))
+        delta = current_counts[category] - previous_counts.get(category, 0)
+        previous_count = previous_counts.get(category, 0)
+        if delta >= 3 and current_counts[category] >= max(1, previous_count) * 1.5:
+            return f'Alert: {category} rose by {delta} reports, meeting the platform signal rule of at least three additional reports and a 50% increase.'
+        return f'No category meets the significant increase rule (at least three more reports and a 50% rise). The largest change is {category} at {delta:+d}.'
+    if 'unresolved' in q or 'pending' in q:
+        unresolved = [c for c in cs if c.status not in ('Resolved', 'Rejected')]
+        if not unresolved:
+            return 'There are no unresolved reports in the current dataset.'
+        counts = {}
+        for c in unresolved:
+            counts[c.neighborhood_id] = counts.get(c.neighborhood_id, 0) + 1
+        nid, count = max(counts.items(), key=lambda row: row[1])
+        area = s.get(Neighborhood, nid)
+        return f'{area.name} currently has the most unresolved reports: {count}.'
+    if 'facility' in q or 'facilities' in q or 'park' in q or 'library' in q or 'service' in q:
+        facilities = s.query(Facility).all()
+        if not facilities:
+            return 'Facility information is not available in the current dataset.'
+        names = [n.name for n in ns if any(f.neighborhood_id == n.id and (not any(x in q for x in ['park', 'library']) or any(x in f.kind.casefold() for x in q.split())) for f in facilities)]
+        if names:
+            return 'Current illustrative facility listings include ' + ', '.join(names) + '. Verify service availability with the relevant district municipality.'
+        return 'I could not match that service to the current facility listings.'
+    if any(word in q for word in ['recommend', 'investigate', 'improve', 'improvement', 'need attention']) or any((d in q and ('low' in q or 'below 50' in q)) for d in dimensions):
+        low = []
+        weakest = []
+        for n in ns:
+            for attr, label in [('safety', 'safety'), ('cleanliness', 'cleanliness'), ('transport', 'transportation'), ('environment', 'environment'), ('facilities_score', 'facilities'), ('community', 'community satisfaction')]:
+                value = getattr(n, attr)
+                if value < 50:
+                    low.append(f'{n.name}: {label} ({value})')
+                weakest.append((value, n.name, label))
+        if low:
+            return 'Investigation candidates from the illustrative index: ' + '; '.join(low) + '.'
+        if any(word in q for word in ['improve', 'improvement', 'recommend']):
+            value, area, label = min(weakest)
+            return f'Consider validating improvement opportunities for {label} in {area}, the lowest illustrative dimension ({value}/100). This is a starting point for investigation, not a verified assessment.'
+        return 'No dimension is below 50 in the current illustrative index, so the score rule does not flag an investigation candidate.'
+    if any(word in q for word in ['highest', 'best', 'score', 'compare', 'lowest', 'better', 'worse']) and ns:
+        key = 'cleanliness' if 'cleanliness' in q else 'transportation' if 'transport' in q else 'safety' if 'safety' in q else 'environment' if 'environment' in q else 'facilities' if 'facilit' in q else 'overall'
+        attrs = {'cleanliness': lambda n: n.cleanliness, 'transportation': lambda n: n.transport, 'safety': lambda n: n.safety, 'environment': lambda n: n.environment, 'facilities': lambda n: n.facilities_score, 'overall': lambda n: nd(n)['overall']}
+        matched = [n for n in ns if n.name.casefold() in q]
+        if 'compare' in q and len(matched) >= 2:
+            a, b = matched[:2]
+            return f'{a.name} scores {attrs[key](a)} and {b.name} scores {attrs[key](b)} for {key} in the current illustrative index.'
+        n = sorted(ns, key=attrs[key], reverse='lowest' not in q and 'worst' not in q)[0]
+        rank = 'lowest' if 'lowest' in q or 'worst' in q else 'highest'
+        return f'{n.name} ({n.district}) has the {rank} {key} score in the current illustrative index: {attrs[key](n)}/100.'
+    if 'complaint' in q or 'issue' in q:
+        if not cs:
+            return 'There are no complaint records to summarize yet.'
+        counts = {}
+        for c in cs:
+            counts[c.category] = counts.get(c.category, 0) + 1
+        cat, count = max(counts.items(), key=lambda x: x[1])
+        return f'The most recorded category is {cat} ({count} report(s)). The seeded records are illustrative, not official reports.'
+    if any(word in q for word in ['neighborhood', 'ankara', 'area', 'district']):
+        return 'Neighborhoodly currently covers ' + ', '.join((f'{n.name} ({n.district})' for n in ns)) + '. Scores and reports are illustrative.'
+    return "I'm designed to help with Neighborhoodly, including neighborhoods, local services, complaints, community discussions, and area insights. I can't assist with unrelated topics."
