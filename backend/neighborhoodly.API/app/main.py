@@ -353,6 +353,8 @@ class ProfileUpdate(BaseModel):
 def current(request: Request, s: Session):
     uid = request.session.get('uid')
     u = s.get(User, uid) if uid else None
+    if not u or not u.active:
+        raise HTTPException(401, 'Please sign in.')
     return u
 
 def role(request, s, *roles):
@@ -360,6 +362,29 @@ def role(request, s, *roles):
     if u.role not in roles:
         raise HTTPException(403, 'Your account cannot perform this action.')
     return u
+
+@app.get('/api/health')
+def health():
+    return {'ok': True, 'database': DB.name}
+
+@app.get('/api/auth/csrf')
+def csrf_token(request: Request):
+    token = request.session.get('csrf_token') or secrets.token_urlsafe(32)
+    request.session['csrf_token'] = token
+    return {'csrf_token': token}
+
+@app.post('/api/auth/register')
+def register(data: Register, s: Session=Depends(db), csrf=Depends(check_csrf)):
+    if not data.agree:
+        raise HTTPException(400, 'Community Rules agreement is required.')
+    if s.query(User).filter((User.email == data.email) | (User.username == data.username)).first():
+        raise HTTPException(409, 'Email or username already exists.')
+    u = User(name=data.name, email=data.email, username=data.username, password_hash=pwd.hash(data.password), role='resident', agreed_at=utcnow())
+    s.add(u)
+    s.commit()
+    s.add(CommunityRulesAcceptance(user_id=u.id, version=RULE_VERSION))
+    s.commit()
+    return {'id': u.id, 'username': u.username, 'role': u.role}
 
 @app.post('/api/auth/login')
 def login(data: Login, request: Request, s: Session=Depends(db), csrf=Depends(check_csrf)):
@@ -369,6 +394,15 @@ def login(data: Login, request: Request, s: Session=Depends(db), csrf=Depends(ch
     request.session['uid'] = u.id
     return {'id': u.id, 'name': u.name, 'username': u.username, 'role': u.role}
 
+@app.post('/api/auth/logout')
+def logout(request: Request, csrf=Depends(check_csrf)):
+    request.session.clear()
+    return {'ok': True}
+
+@app.get('/api/auth/me')
+def me(request: Request, s: Session=Depends(db)):
+    u = current(request, s)
+    return {'id': u.id, 'name': u.name, 'username': u.username, 'role': u.role, 'bio': u.bio, 'public': u.public, 'avatar_url': u.avatar_url}
 
 @app.post('/api/uploads')
 async def upload_image(request: Request, file: UploadFile=File(...), kind: str='post', s: Session=Depends(db), csrf=Depends(check_csrf)):
