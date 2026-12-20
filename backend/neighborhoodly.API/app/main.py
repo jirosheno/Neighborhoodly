@@ -718,3 +718,36 @@ def unblock_user(uid: int, request: Request, s: Session=Depends(db), csrf=Depend
     u.active = True
     s.commit()
     return {'id': u.id, 'active': True}
+
+@app.delete('/api/admin/posts/{pid}')
+def delete_post(pid: int, request: Request, s: Session=Depends(db), csrf=Depends(check_csrf)):
+    role(request, s, 'admin')
+    p = s.get(Post, pid)
+    if not p:
+        raise HTTPException(404, 'Post not found.')
+    for c in s.query(Comment).filter_by(post_id=pid).order_by(Comment.id.desc()).all():
+        s.delete(c)
+    s.query(Like).filter_by(post_id=pid).delete()
+    s.delete(p)
+    s.commit()
+    return {'ok': True}
+
+@app.delete('/api/admin/comments/{comment_id}')
+def delete_comment(comment_id: int, request: Request, s: Session=Depends(db), csrf=Depends(check_csrf)):
+    role(request, s, 'admin')
+    target = s.get(Comment, comment_id)
+    if not target:
+        raise HTTPException(404, 'Comment not found.')
+    comments = s.query(Comment).filter_by(post_id=target.post_id).all()
+    delete_ids = {target.id}
+    changed = True
+    while changed:
+        changed = False
+        for c in comments:
+            if c.parent_id in delete_ids and c.id not in delete_ids:
+                delete_ids.add(c.id)
+                changed = True
+    for c in sorted((c for c in comments if c.id in delete_ids), key=lambda c: c.id, reverse=True):
+        s.delete(c)
+    s.commit()
+    return {'ok': True}
