@@ -150,6 +150,131 @@ def db():
     finally:
         s.close()
 
+def seed_demo_discussion(s):
+    post = s.query(Post).filter(Post.body.in_(['What small change would make your street more welcoming?', 'What small change would make your street more welcoming? (Demonstration discussion)'])).first()
+    author = s.query(User).filter_by(username='resident').first()
+    commenter = s.query(User).filter_by(username='resident2').first()
+    replier = s.query(User).filter_by(username='resident3').first()
+    if not post or not author or not commenter or not replier:
+        return
+    post.body = 'What small change would make your street more welcoming?'
+    if not s.query(Comment).filter_by(post_id=post.id).first():
+        comment = Comment(post_id=post.id, user_id=commenter.id, body='More shade and a well-lit crossing would help.')
+        s.add(comment)
+        s.flush()
+        s.add(Comment(post_id=post.id, user_id=replier.id, parent_id=comment.id, body='A crossing near the bus stop would be useful.'))
+    for comment in s.query(Comment).filter_by(post_id=post.id).all():
+        comment.body = comment.body.replace(' (Demonstration comment)', '').replace(' (Demonstration reply)', '')
+    notices = [
+        (author.id, 'resident2 commented on your discussion.'),
+        (commenter.id, 'resident3 replied to your comment.'),
+    ]
+    for uid, message in notices:
+        if not s.query(Notice).filter_by(user_id=uid, text=message).first():
+            s.add(Notice(user_id=uid, text=message))
+
+def seed(s):
+    had_neighborhoods = s.query(Neighborhood).count() > 0
+    areas = [
+        ('Kavaklıdere', 'Çankaya', 39.911, 32.859, [79, 68, 82, 72, 86, 77]),
+        ('Bahçelievler', 'Çankaya', 39.923, 32.824, [73, 71, 78, 69, 82, 80]),
+        ('Aşağı Eğlence', 'Keçiören', 39.979, 32.846, [64, 61, 67, 65, 69, 68]),
+        ('Kentkoop', 'Yenimahalle', 39.962, 32.725, [76, 74, 72, 78, 75, 73]),
+        ('Eryaman', 'Etimesgut', 39.967, 32.617, [74, 77, 70, 76, 78, 71]),
+        ('Yıldızevler', 'Çankaya', 39.877, 32.856, [70, 66, 73, 74, 72, 75]),
+        ('Etlik', 'Keçiören', 39.974, 32.827, [69, 65, 74, 67, 77, 70]),
+        ('Ayvalı', 'Keçiören', 39.991, 32.819, [67, 64, 70, 69, 72, 68]),
+        ('Demetevler', 'Yenimahalle', 39.966, 32.796, [66, 62, 75, 65, 74, 69]),
+        ('Şentepe', 'Yenimahalle', 39.979, 32.786, [63, 61, 68, 70, 67, 65]),
+        ('Bağlıca', 'Etimesgut', 39.887, 32.622, [72, 76, 66, 80, 73, 70]),
+        ('Abidinpaşa', 'Mamak', 39.921, 32.899, [65, 63, 70, 67, 70, 68]),
+        ('Hüseyingazi', 'Mamak', 39.965, 32.906, [62, 60, 65, 66, 64, 63]),
+        ('Hacı Bayram', 'Altındağ', 39.943, 32.857, [66, 61, 73, 62, 78, 69]),
+        ('Anafartalar', 'Altındağ', 39.942, 32.854, [64, 59, 79, 60, 82, 71]),
+    ]
+    # Replace the earlier seed-only Ulus label with the formal neighborhood
+    # name while preserving its primary key and any foreign-key relationships.
+    legacy_ulus = s.query(Neighborhood).filter_by(name='Ulus').first()
+    if legacy_ulus and 'Published index values are illustrative' in legacy_ulus.description and not s.query(Neighborhood).filter_by(name='Anafartalar').first():
+        replacement = next(row for row in areas if row[0] == 'Anafartalar')
+        name, district, lat, lon, scores = replacement
+        legacy_ulus.name = name
+        legacy_ulus.district = district
+        legacy_ulus.description = f'{name} neighborhood in {district}, Ankara. Published index values are illustrative and not official measurements.'
+        legacy_ulus.lat, legacy_ulus.lon = lat, lon
+        legacy_ulus.safety, legacy_ulus.cleanliness, legacy_ulus.transport = scores[:3]
+        legacy_ulus.environment, legacy_ulus.facilities_score, legacy_ulus.community = scores[3:]
+        s.flush()
+    present_names = {name for (name,) in s.query(Neighborhood.name).all()}
+    for name, district, lat, lon, scores in areas:
+        if name not in present_names:
+            s.add(Neighborhood(name=name, district=district,
+                description=f'{name} neighborhood in {district}, Ankara. Published index values are illustrative and not official measurements.',
+                lat=lat, lon=lon, safety=scores[0], cleanliness=scores[1], transport=scores[2],
+                environment=scores[3], facilities_score=scores[4], community=scores[5]))
+    for neighborhood in s.query(Neighborhood).all():
+        if ' is a demonstration area in ' in neighborhood.description and 'Scores are illustrative project data' in neighborhood.description:
+            neighborhood.description = f'{neighborhood.name} neighborhood in {neighborhood.district}, Ankara. Published index values are illustrative and not official measurements.'
+    s.flush()
+    seeded_post = s.query(Post).filter(Post.body.in_([
+        'What small change would make your street more welcoming?',
+        'What small change would make your street more welcoming? (Demonstration discussion)',
+    ])).first()
+    if seeded_post:
+        seeded_post.body = 'What small change would make your street more welcoming?'
+        for comment in s.query(Comment).filter_by(post_id=seeded_post.id).all():
+            comment.body = comment.body.replace(' (Demonstration comment)', '').replace(' (Demonstration reply)', '')
+    for facility in s.query(Facility).all():
+        if facility.description == 'Illustrative facility listing for the project demo.':
+            facility.description = 'Illustrative facility listing; check with the relevant district municipality for current services.'
+    for complaint in s.query(Complaint).filter_by(description='Demonstration report for a local issue.').all():
+        complaint.description = 'Illustrative report describing a local issue.'
+    for notice in s.query(Notice).all():
+        notice.text = notice.text.replace('commented on your demonstration discussion', 'commented on your discussion').replace('replied to your demonstration comment', 'replied to your comment')
+    for user in s.query(User).all():
+        if user.username in {'admin', 'supervisor', 'resident', 'resident2', 'resident3', 'resident4', 'resident5'} and user.name == f'{user.username.title()} Demo':
+            user.name = user.username.title()
+    if had_neighborhoods:
+        if not s.query(Facility).count():
+            for n in s.query(Neighborhood).all():
+                for offset, (name, kind) in enumerate([('Public park', 'Park'), ('Public library', 'Library'), ('Health centre', 'Health')]):
+                    s.add(Facility(neighborhood_id=n.id, name=f'{n.name} {name}', kind=kind, description='Illustrative facility listing; check with the relevant district municipality for current services.', lat=n.lat + offset * 0.001, lon=n.lon - offset * 0.001))
+            s.commit()
+        for existing_user in s.query(User).all():
+            if not s.query(CommunityRulesAcceptance).filter_by(user_id=existing_user.id).first():
+                s.add(CommunityRulesAcceptance(user_id=existing_user.id, version=RULE_VERSION, accepted_at=existing_user.agreed_at))
+        seed_demo_discussion(s)
+        s.commit()
+        return
+    ns = []
+    for name, d, lat, lon, scores in areas:
+        n = s.query(Neighborhood).filter_by(name=name).first()
+        if n is None:
+            n = Neighborhood(name=name, district=d, description=f'{name} neighborhood in {d}, Ankara. Published index values are illustrative and not official measurements.', lat=lat, lon=lon, safety=scores[0], cleanliness=scores[1], transport=scores[2], environment=scores[3], facilities_score=scores[4], community=scores[5])
+            s.add(n)
+        s.add(n)
+        ns.append(n)
+    s.flush()
+    facility_rows = [('Public park', 'Park'), ('Public library', 'Library'), ('Health centre', 'Health'), ('Transit stop', 'Transit')]
+    for index, n in enumerate(ns):
+        for offset, (name, kind) in enumerate(facility_rows[:2 + index % 3]):
+            s.add(Facility(neighborhood_id=n.id, name=f'{n.name} {name}', kind=kind, description='Illustrative facility listing; check with the relevant district municipality for current services.', lat=n.lat + offset * 0.001, lon=n.lon - offset * 0.001))
+    demo_accounts = [('admin', 'admin', 'admin@example.com'), ('supervisor', 'supervisor', 'supervisor@example.com')] + [(name, f'{name}@example.com') for name in ['resident', 'resident2', 'resident3', 'resident4', 'resident5']]
+    for role, username, email in [('admin', 'admin', 'admin@example.com'), ('supervisor', 'supervisor', 'supervisor@example.com')] + [('resident', username, email) for username, email in demo_accounts[2:]]:
+        if not s.query(User).filter_by(username=username).first():
+            s.add(User(name=username.title(), email=email, username=username, password_hash=pwd.hash('NeighborhoodlyDemo1!'), role=role, public=role == 'resident'))
+    s.flush()
+    for demo_user in s.query(User).all():
+        if not s.query(CommunityRulesAcceptance).filter_by(user_id=demo_user.id).first():
+            s.add(CommunityRulesAcceptance(user_id=demo_user.id, version=RULE_VERSION, accepted_at=demo_user.agreed_at))
+    u = s.query(User).filter_by(username='resident').first()
+    for i, (cat, title) in enumerate([('Street lighting', 'Lamp needs repair'), ('Waste and cleanliness', 'Overflowing bins'), ('Road maintenance', 'Pavement damage'), ('Public transportation', 'Bus stop access')]):
+        s.add(Complaint(user_id=u.id, neighborhood_id=ns[i].id, category=cat, title=title, description='Illustrative report describing a local issue.', lat=ns[i].lat + 0.001, lon=ns[i].lon + 0.001, status=['Submitted', 'In Progress', 'Resolved', 'Submitted'][i], public_location=True))
+        s.add(Post(user_id=u.id, neighborhood_id=ns[0].id, category='General', body='What small change would make your street more welcoming?'))
+    s.flush()
+    seed_demo_discussion(s)
+    s.commit()
+
 
 app = FastAPI(title='Neighborhoodly API', version='1.0.0', description='Ankara neighborhood information platform. Seeded records are illustrative.')
 app.add_middleware(SessionMiddleware, secret_key=os.getenv('SESSION_SECRET', secrets.token_hex(32)), same_site='lax', https_only=False)
