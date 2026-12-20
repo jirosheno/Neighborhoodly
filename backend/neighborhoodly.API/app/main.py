@@ -647,3 +647,38 @@ def read_notifications(request: Request, s: Session=Depends(db), csrf=Depends(ch
     s.commit()
     return {'ok': True}
 
+@app.get('/api/assistant/conversations')
+def conversations(request: Request, s: Session=Depends(db)):
+    u = current(request, s)
+    rows = s.query(AssistantConversation).filter_by(user_id=u.id).order_by(AssistantConversation.updated_at.desc()).all()
+    return [{'id': c.id, 'title': c.title, 'updated_at': c.updated_at.isoformat()} for c in rows]
+
+@app.post('/api/assistant/conversations')
+def new_conversation(request: Request, s: Session=Depends(db), csrf=Depends(check_csrf)):
+    u = current(request, s)
+    c = AssistantConversation(user_id=u.id)
+    s.add(c)
+    s.commit()
+    return {'id': c.id, 'title': c.title}
+
+@app.get('/api/assistant/conversations/{cid}')
+def conversation_detail(cid: int, request: Request, language: str='en', s: Session=Depends(db)):
+    if language not in ('en', 'tr'):
+        raise HTTPException(400, 'Language must be en or tr.')
+    u = current(request, s)
+    c = s.query(AssistantConversation).filter_by(id=cid, user_id=u.id).first()
+    if not c:
+        raise HTTPException(404, 'Conversation not found.')
+    messages = s.query(AssistantMessage).filter_by(conversation_id=cid).order_by(AssistantMessage.created_at).all()
+    return {'id': c.id, 'title': c.title, 'messages': [{'role': m.role, 'content': assistant_answer_tr(m.content) if language == 'tr' and m.role == 'assistant' else m.content, 'created_at': m.created_at.isoformat()} for m in messages]}
+
+@app.delete('/api/assistant/conversations/{cid}')
+def delete_conversation(cid: int, request: Request, s: Session=Depends(db), csrf=Depends(check_csrf)):
+    u = current(request, s)
+    c = s.query(AssistantConversation).filter_by(id=cid, user_id=u.id).first()
+    if not c:
+        raise HTTPException(404, 'Conversation not found.')
+    s.query(AssistantMessage).filter_by(conversation_id=cid).delete()
+    s.delete(c)
+    s.commit()
+    return {'ok': True}
