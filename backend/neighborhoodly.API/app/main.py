@@ -124,3 +124,12 @@ def neighborhood_detail(nid: int, s: Session=Depends(db)):
     result['recent_reports'] = [{'category': c.category, 'status': c.status, 'created_at': c.created_at.isoformat()} for c in s.query(Complaint).filter_by(neighborhood_id=nid, public_location=True).order_by(Complaint.created_at.desc()).limit(5)]
     result['discussions'] = [{'category': p.category, 'body': p.body, 'created_at': p.created_at.isoformat()} for p in s.query(Post).filter_by(neighborhood_id=nid).order_by(Post.created_at.desc()).limit(5)]
     return result
+
+@app.get('/api/facilities')
+def facilities(neighborhood_id: int | None=None, kind: str | None=None, s: Session=Depends(db)):
+    query = s.query(Facility)
+    if neighborhood_id is not None:
+        query = query.filter_by(neighborhood_id=neighborhood_id)
+    if kind:
+        query = query.filter(Facility.kind.ilike(f'%{kind}%'))
+    return [{'id': f.id, 'name': f.name, 'kind': f.kind, 'description': f.description, 'neighborhood_id': f.neighborhood_id, 'neighborhood': s.get(Neighborhood, f.neighborhood_id).name, 'lat': f.lat, 'lon': f.lon} for f in query.all()]
