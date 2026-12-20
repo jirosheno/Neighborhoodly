@@ -682,3 +682,39 @@ def delete_conversation(cid: int, request: Request, s: Session=Depends(db), csrf
     s.delete(c)
     s.commit()
     return {'ok': True}
+
+@app.get('/api/admin/summary')
+def admin_summary(request: Request, s: Session=Depends(db)):
+    role(request, s, 'admin', 'supervisor')
+    rows = s.query(Complaint).all()
+    categories = {}
+    for complaint in rows:
+        categories[complaint.category] = categories.get(complaint.category, 0) + 1
+    return {'total': len(rows), 'pending': sum(c.status in ('Submitted', 'Under Review') for c in rows), 'progress': sum(c.status == 'In Progress' for c in rows), 'resolved': sum(c.status == 'Resolved' for c in rows), 'categories': categories, 'complaints': [complaint_json(c, s) for c in sorted(rows, key=lambda c: c.created_at, reverse=True)]}
+
+@app.get('/api/admin/users')
+def admin_users(request: Request, s: Session=Depends(db)):
+    role(request, s, 'admin')
+    return [{'id': u.id, 'name': u.name, 'username': u.username, 'email': u.email, 'role': u.role, 'active': u.active} for u in s.query(User).order_by(User.id).all()]
+
+@app.patch('/api/admin/users/{uid}/block')
+def block_user(uid: int, request: Request, s: Session=Depends(db), csrf=Depends(check_csrf)):
+    actor = role(request, s, 'admin')
+    u = s.get(User, uid)
+    if not u:
+        raise HTTPException(404, 'User not found.')
+    if u.id == actor.id:
+        raise HTTPException(400, 'You cannot deactivate your own account.')
+    u.active = False
+    s.commit()
+    return {'id': u.id, 'active': False}
+
+@app.patch('/api/admin/users/{uid}/unblock')
+def unblock_user(uid: int, request: Request, s: Session=Depends(db), csrf=Depends(check_csrf)):
+    role(request, s, 'admin')
+    u = s.get(User, uid)
+    if not u:
+        raise HTTPException(404, 'User not found.')
+    u.active = True
+    s.commit()
+    return {'id': u.id, 'active': True}
