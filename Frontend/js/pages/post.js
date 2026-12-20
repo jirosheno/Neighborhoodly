@@ -6,6 +6,7 @@ import { showToast } from '../components/toast.js';
 import { handleSubmit, requireText } from '../utils/forms.js';
 import { formatDate } from '../utils/formatters.js';
 import { getPostTitle } from '../utils/helpers.js';
+import { translate } from '../utils/language.js';
 import { getSessionUser } from '../utils/session.js';
 
 const SIGN_IN_TEXT = 'Sign in or create an account to join the discussion.';
@@ -142,7 +143,7 @@ async function handleLike() {
 }
 
 async function removePost() {
-  if (!window.confirm('Remove this discussion and its comments?')) {
+  if (!window.confirm(translate('Remove this discussion and its comments?'))) {
     return;
   }
   try {
@@ -154,7 +155,7 @@ async function removePost() {
 }
 
 async function removeComment(id) {
-  if (!window.confirm('Remove this comment and its replies?')) {
+  if (!window.confirm(translate('Remove this comment and its replies?'))) {
     return;
   }
   try {

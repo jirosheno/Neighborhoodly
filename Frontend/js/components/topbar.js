@@ -2,6 +2,7 @@ import { iconMarkup } from '../utils/icons.js';
 import { getSessionUser, isStaff } from '../utils/session.js';
 import { pageUrl } from '../utils/urls.js';
 import { createAccountButton } from './account.js';
+import { createLanguageButton } from './language-switcher.js';
 import { createNotificationsButton } from './notifications-panel.js';
 import { createThemeButton } from './theme-switcher.js';
 
@@ -86,6 +87,7 @@ export function renderTopbar(target) {
   });
   header.querySelector('.topbar__tools').prepend(
     createThemeButton(),
+    createLanguageButton(),
     createNotificationsButton(),
     createAccountButton(),
   );

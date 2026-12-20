@@ -8,9 +8,9 @@ const PREVIEW_LENGTH = 180;
 const CARD_MARKUP = `
   <article class="post post--compact">
     <small></small>
-    <h3></h3>
+    <h3 translate="no"></h3>
     <img class="post-image" alt="Image attached to discussion" loading="lazy" hidden>
-    <p></p>
+    <p translate="no"></p>
     <div class="post__footer">
       <span class="tag"></span>
       <a class="text-link">Read full post →</a>

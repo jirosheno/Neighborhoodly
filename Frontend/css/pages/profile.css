@@ -19,3 +19,13 @@
   margin-top: 18px;
   font: 700 15px var(--font-family-base);
 }
+
+.conversation-button {
+  display: block;
+  width: 100%;
+  padding: 10px;
+  border: 0;
+  border-bottom: var(--border-width) solid var(--color-border);
+  background: none;
+  text-align: left;
+}

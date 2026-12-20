@@ -87,6 +87,8 @@ function renderLines(list, lines, emptyText) {
 function renderActivity({ recent_reports: reports, discussions }) {
   const reportLines = reports.map(({ category, status }) => `${category} · ${status}`);
   renderLines(recentReports, reportLines, 'No public reports.');
+  // Discussions are written by users, so only the empty message is translated.
+  recentDiscussions.translate = discussions.length === 0;
   renderLines(recentDiscussions, discussions.map(({ body }) => body), 'No posts yet.');
 }
 

@@ -1,6 +1,7 @@
 import { ApiError } from '../api/api-client.js';
 import { getUsers, setUserActive } from '../api/user-api.js';
 import { createElement } from '../utils/helpers.js';
+import { translate } from '../utils/language.js';
 import { getSessionUser } from '../utils/session.js';
 import { showToast } from './toast.js';
 
@@ -9,7 +10,7 @@ const CONFIRM_TEXT =
 
 const ROW_MARKUP = `
   <li class="admin-row">
-    <span><span></span><small></small></span>
+    <span><span translate="no"></span><small></small></span>
     <button class="pill" type="button"></button>
   </li>
 `;
@@ -57,7 +58,7 @@ export function createUserAccess(root) {
   }
 
   async function changeAccess(button, id, active) {
-    if (!active && !window.confirm(CONFIRM_TEXT)) {
+    if (!active && !window.confirm(translate(CONFIRM_TEXT))) {
       return;
     }
     button.disabled = true;

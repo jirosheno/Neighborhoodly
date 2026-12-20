@@ -1,4 +1,5 @@
 import { ApiError } from '../api/api-client.js';
+import { translate } from './language.js';
 
 // Spaces alone do not count as an answer.
 export function requireText(field) {
@@ -6,7 +7,7 @@ export function requireText(field) {
   const hint = minLength === 1 ? 'Write some text.' : `Write at least ${minLength} characters.`;
   field.addEventListener('input', () => {
     const isTooShort = field.value.trim().length < minLength;
-    field.setCustomValidity(isTooShort && field.value ? hint : '');
+    field.setCustomValidity(isTooShort && field.value ? translate(hint) : '');
   });
 }
 

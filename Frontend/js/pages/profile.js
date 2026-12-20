@@ -1,7 +1,9 @@
 import { ApiError } from '../api/api-client.js';
+import { getConversations } from '../api/assistant-api.js';
 import { getActivity, updateProfile } from '../api/profile-api.js';
 import { getImageUrl, uploadImage } from '../api/upload-api.js';
 import { openAccountDialog } from '../components/account.js';
+import { openConversation } from '../components/assistant.js';
 import { showToast } from '../components/toast.js';
 import { handleSubmit, requireText } from '../utils/forms.js';
 import { createCaption } from '../utils/helpers.js';
@@ -17,6 +19,7 @@ const avatar = document.getElementById('avatar');
 const avatarInput = document.getElementById('avatar-file');
 const postList = document.getElementById('activity-posts');
 const commentList = document.getElementById('activity-comments');
+const conversationList = document.getElementById('conversation-list');
 
 // Ignores a response that belongs to the previous user.
 let latestRequestId = 0;
@@ -50,6 +53,7 @@ function renderList(list, items, emptyText) {
   const rows = items.map(({ body }) => {
     const row = document.createElement('p');
     row.textContent = body;
+    row.setAttribute('translate', 'no');
     return row;
   });
   list.replaceChildren(...(rows.length > 0 ? rows : [createCaption(emptyText)]));
@@ -72,11 +76,47 @@ async function loadActivity(requestId) {
   }
 }
 
+function createConversationButton({ id, title }) {
+  const button = document.createElement('button');
+  button.type = 'button';
+  button.className = 'conversation-button';
+  button.textContent = title;
+  button.setAttribute('translate', 'no');
+  button.addEventListener('click', async () => {
+    try {
+      await openConversation(id);
+    } catch (error) {
+      console.error(error);
+      showToast(error instanceof ApiError ? error.message : 'Something went wrong. Please try again later.');
+    }
+  });
+  return button;
+}
+
+async function loadConversations(requestId) {
+  try {
+    const conversations = await getConversations();
+    if (requestId === latestRequestId) {
+      conversationList.replaceChildren(
+        ...(conversations.length > 0
+          ? conversations.map(createConversationButton)
+          : [createCaption('Your conversations will appear here.')]),
+      );
+    }
+  } catch (error) {
+    console.error(error);
+    if (requestId === latestRequestId) {
+      conversationList.replaceChildren(createCaption('Could not load your conversations. Please try again later.'));
+    }
+  }
+}
+
 async function load({ askToSignIn = false } = {}) {
   const requestId = ++latestRequestId;
   showStatus('Loading your profile…');
   postList.replaceChildren();
   commentList.replaceChildren();
+  conversationList.replaceChildren();
   try {
     const user = await getSessionUser();
     if (requestId !== latestRequestId) {
@@ -84,7 +124,7 @@ async function load({ askToSignIn = false } = {}) {
     }
     if (user) {
       renderProfile(user);
-      await loadActivity(requestId);
+      await Promise.all([loadActivity(requestId), loadConversations(requestId)]);
       return;
     }
     showStatus(SIGN_IN_TEXT);
@@ -125,5 +165,11 @@ handleSubmit(form, message, async ({ name, bio, public: isPublic }) => {
 });
 avatarInput.addEventListener('change', handleAvatarChange);
 document.addEventListener('sessionchange', () => load());
+// A question in the chat adds a conversation to the list.
+document.addEventListener('conversationchange', () => {
+  if (!content.hidden) {
+    loadConversations(latestRequestId);
+  }
+});
 
 load({ askToSignIn: true });

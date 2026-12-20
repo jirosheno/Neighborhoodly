@@ -9,6 +9,7 @@ function createPopup({ title, category, neighborhood }) {
   if (title) {
     const heading = document.createElement('b');
     heading.textContent = title;
+    heading.setAttribute('translate', 'no');
     popup.append(heading, document.createElement('br'), `${category} · ${neighborhood}`);
   } else {
     popup.append(`${category} · ${neighborhood} · public report location`);

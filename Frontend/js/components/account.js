@@ -3,6 +3,7 @@ import { DEMO_NOTES, register } from '../api/auth-api.js';
 import { handleSubmit } from '../utils/forms.js';
 import { createElement } from '../utils/helpers.js';
 import { iconMarkup } from '../utils/icons.js';
+import { translate } from '../utils/language.js';
 import { getSessionUser, signIn, signOut } from '../utils/session.js';
 import { RULES_URL } from '../utils/urls.js';
 import { showToast } from './toast.js';
@@ -150,7 +151,7 @@ export function createAccountButton() {
   }
 
   async function confirmSignOut() {
-    if (!window.confirm(`Signed in as ${user.username}. Sign out?`)) {
+    if (!window.confirm(translate(`Signed in as ${user.username}. Sign out?`))) {
       return;
     }
     try {
