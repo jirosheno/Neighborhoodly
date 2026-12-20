@@ -274,7 +274,8 @@ def seed(s):
     s.flush()
     seed_demo_discussion(s)
     s.commit()
-
+with SessionLocal() as s:
+    seed(s)
 
 app = FastAPI(title='Neighborhoodly API', version='1.0.0', description='Ankara neighborhood information platform. Seeded records are illustrative.')
 app.add_middleware(SessionMiddleware, secret_key=os.getenv('SESSION_SECRET', secrets.token_hex(32)), same_site='lax', https_only=False)
