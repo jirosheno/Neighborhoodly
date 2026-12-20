@@ -29,9 +29,23 @@ const getReadKey = () => `read-notifications-${requireMockUser().username}`;
 function getMockNotifications() {
   const { username } = requireMockUser();
   const readIds = readMock(getReadKey(), []);
-  return MOCK_NOTIFICATIONS.filter(({ id }) => username === 'resident' || !MOCK_PERSONAL_IDS.includes(id)).map(
-    (item) => ({ ...item, read: item.read || readIds.includes(item.id) }),
+  const ownNotices = readMock('notices', []).filter((notice) => notice.username === username);
+  const seededNotices = MOCK_NOTIFICATIONS.filter(
+    ({ id }) => username === 'resident' || !MOCK_PERSONAL_IDS.includes(id),
   );
+  return [...ownNotices.reverse(), ...seededNotices].map(({ id, text, read, target }) => ({
+    id,
+    text,
+    read: read || readIds.includes(id),
+    target,
+  }));
+}
+
+// Notices that the backend creates itself, for example when the status of a report changes.
+export function addMockNotice(username, text) {
+  const notices = readMock('notices', []);
+  const id = MOCK_NOTIFICATIONS.length + notices.length + 1;
+  writeMock('notices', [...notices, { id, username, text, read: false, target: 'complaints' }]);
 }
 
 function markMockAsRead(ids) {
@@ -57,6 +71,6 @@ export function markNotificationRead(id) {
 
 export function markAllNotificationsRead() {
   return apiClient.post('/notifications/read', {
-    mock: () => markMockAsRead(MOCK_NOTIFICATIONS.map(({ id }) => id)),
+    mock: () => markMockAsRead(getMockNotifications().map(({ id }) => id)),
   });
 }

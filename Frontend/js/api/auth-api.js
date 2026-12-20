@@ -2,13 +2,17 @@ import { USE_MOCK_API } from '../config.js';
 import { apiClient, ApiError, resetCsrfToken } from './api-client.js';
 import { readMock, writeMock } from './mock-store.js';
 
-// Demo accounts in the same shape as GET /api/auth/me.
+// Demo accounts with the fields of GET /api/auth/me and GET /api/admin/users.
 const MOCK_PASSWORD = 'demo-password';
 const MOCK_ACCOUNTS = [
-  { id: 1, name: 'Admin', username: 'admin', role: 'admin', bio: '', public: false, avatar_url: '' },
-  { id: 2, name: 'Supervisor', username: 'supervisor', role: 'supervisor', bio: '', public: false, avatar_url: '' },
-  { id: 3, name: 'Resident', username: 'resident', role: 'resident', bio: '', public: true, avatar_url: '' },
-];
+  { id: 1, name: 'Admin', username: 'admin', role: 'admin', public: false },
+  { id: 2, name: 'Supervisor', username: 'supervisor', role: 'supervisor', public: false },
+  { id: 3, name: 'Resident', username: 'resident', role: 'resident', public: true },
+  { id: 4, name: 'Resident2', username: 'resident2', role: 'resident', public: true },
+  { id: 5, name: 'Resident3', username: 'resident3', role: 'resident', public: true },
+  { id: 6, name: 'Resident4', username: 'resident4', role: 'resident', public: true },
+  { id: 7, name: 'Resident5', username: 'resident5', role: 'resident', public: true },
+].map((account) => ({ ...account, email: `${account.username}@example.com`, bio: '', avatar_url: '' }));
 
 // Shown in the account dialog. Empty when the real API is used.
 export const DEMO_NOTES = USE_MOCK_API
@@ -18,7 +22,13 @@ export const DEMO_NOTES = USE_MOCK_API
     }
   : { login: '', register: '' };
 
-const getMockAccounts = () => [...MOCK_ACCOUNTS, ...readMock('accounts', [])];
+export function getMockAccounts() {
+  const blockedIds = readMock('blocked-users', []);
+  return [...MOCK_ACCOUNTS, ...readMock('accounts', [])].map((account) => ({
+    ...account,
+    active: !blockedIds.includes(account.id),
+  }));
+}
 
 // Accounts created in the demo are kept with this digest instead of the typed password.
 async function createDigest(username, password) {
@@ -28,7 +38,7 @@ async function createDigest(username, password) {
 
 export function getMockUser() {
   const username = readMock('session', null);
-  return getMockAccounts().find((account) => account.username === username) ?? null;
+  return getMockAccounts().find((account) => account.username === username && account.active) ?? null;
 }
 
 // Answers like the backend when the demo user is signed out or has the wrong role.
@@ -48,7 +58,7 @@ async function mockLogin({ username, password }) {
   const isCorrect = account?.digest
     ? account.digest === (await createDigest(account.username, password))
     : account && password === MOCK_PASSWORD;
-  if (!isCorrect) {
+  if (!isCorrect || !account.active) {
     throw new ApiError('Username or password is incorrect.', 401);
   }
   writeMock('session', account.username);

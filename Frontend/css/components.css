@@ -78,6 +78,7 @@
 
 .filter-select,
 .filter-input,
+.admin-row select,
 .form input,
 .form select,
 .form textarea {
@@ -548,18 +549,11 @@
   display: inline-block;
 }
 
-.tag--recommendation,
-.tag--in-progress {
+.tag--recommendation {
   background-color: var(--color-accent-soft);
   color: var(--color-accent);
 }
 
-.tag--resolved {
-  background-color: var(--color-success-soft);
-  color: var(--color-success);
-}
-
-.tag--rejected,
 .tag--update {
   background-color: var(--color-surface-raised);
   color: var(--color-text-muted);

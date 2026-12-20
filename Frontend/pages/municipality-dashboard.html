@@ -61,6 +61,13 @@
 
           <ul id="complaint-list" class="admin-list" aria-label="Submitted reports"></ul>
           <p class="caption">Seeded reports are illustrative demo records, not official municipality data.</p>
+
+          <div id="user-access" class="user-access" hidden>
+            <h2>Residents and access</h2>
+            <p class="caption" role="status"></p>
+            <ul aria-label="Accounts"></ul>
+            <p class="caption">Seeded accounts are demo accounts, not real people.</p>
+          </div>
         </div>
 
         <template id="complaint-row-template">
@@ -69,7 +76,16 @@
               <b></b>
               <small></small>
             </div>
-            <span class="admin-row__status">Status <span class="tag"></span></span>
+            <label>Status <select name="status"></select></label>
+            <label>
+              Priority
+              <select name="priority">
+                <option>Low</option>
+                <option>Medium</option>
+                <option>High</option>
+                <option>Critical</option>
+              </select>
+            </label>
           </li>
         </template>
       </section>

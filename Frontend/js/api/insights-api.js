@@ -1,4 +1,5 @@
 import { apiClient } from './api-client.js';
+import { getMockAccounts } from './auth-api.js';
 import { getMockComplaints, getPublicReports } from './complaint-api.js';
 import { MOCK_NEIGHBORHOODS, getNeighborhoodById, getNeighborhoods } from './neighborhood-api.js';
 
@@ -10,7 +11,7 @@ function createMockStats() {
   const scores = MOCK_NEIGHBORHOODS.map(({ overall }) => overall);
   return {
     neighborhoods: MOCK_NEIGHBORHOODS.length,
-    residents: 5,
+    residents: getMockAccounts().filter(({ role, active }) => role === 'resident' && active).length,
     complaints: complaints.length,
     resolved: complaints.filter(({ status }) => status === 'Resolved').length,
     average_score: Math.round((scores.reduce((sum, score) => sum + score, 0) / scores.length) * 10) / 10,
