@@ -76,6 +76,11 @@ class ComplaintIn(BaseModel):
             raise ValueError('Choose one of the listed complaint categories.')
         return value
 
+class ProfileUpdate(BaseModel):
+    name: str = Field(min_length=1, max_length=100)
+    bio: str = Field(default='', max_length=500)
+    public: bool = False
+    
 def current(request: Request, s: Session):
     uid = request.session.get('uid')
     u = s.get(User, uid) if uid else None
