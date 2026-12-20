@@ -172,3 +172,15 @@ def map_heatmap(source: str='reports', category: str|None=None, s: Session=Depen
 
 def complaint_json(c, s):
     return {'id': c.id, 'neighborhood': s.get(Neighborhood, c.neighborhood_id).name, 'neighborhood_id': c.neighborhood_id, 'category': c.category, 'title': c.title, 'description': c.description, 'lat': c.lat, 'lon': c.lon, 'status': c.status, 'priority': c.priority, 'created_at': c.created_at.isoformat()}
+
+@app.post('/api/complaints')
+def create_complaint(data: ComplaintIn, request: Request, s: Session=Depends(db), csrf=Depends(check_csrf)):
+    u = current(request, s)
+    if not s.get(Neighborhood, data.neighborhood_id):
+        raise HTTPException(404, 'Neighborhood not found.')
+    c = Complaint(user_id=u.id, **data.model_dump())
+    unresolved = s.query(Complaint).filter(Complaint.neighborhood_id == data.neighborhood_id, Complaint.status.notin_(['Resolved', 'Rejected'])).count()
+    c.priority = 'Critical' if unresolved >= 10 else 'High' if unresolved >= 5 else 'Medium'
+    s.add(c)
+    s.commit()
+    return complaint_json(c, s)
