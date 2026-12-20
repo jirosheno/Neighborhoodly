@@ -113,3 +113,14 @@ def neighborhoods(q: str | None=None, district: str | None=None, min_score: floa
     if min_score is not None:
         results = [n for n in results if n['overall'] >= min_score]
     return results
+
+@app.get('/api/neighborhoods/{nid}')
+def neighborhood_detail(nid: int, s: Session=Depends(db)):
+    n = s.get(Neighborhood, nid)
+    if not n:
+        raise HTTPException(404, 'Neighborhood not found.')
+    result = nd(n)
+    result['facilities'] = [{'id': f.id, 'name': f.name, 'kind': f.kind, 'description': f.description, 'lat': f.lat, 'lon': f.lon} for f in s.query(Facility).filter_by(neighborhood_id=nid).all()]
+    result['recent_reports'] = [{'category': c.category, 'status': c.status, 'created_at': c.created_at.isoformat()} for c in s.query(Complaint).filter_by(neighborhood_id=nid, public_location=True).order_by(Complaint.created_at.desc()).limit(5)]
+    result['discussions'] = [{'category': p.category, 'body': p.body, 'created_at': p.created_at.isoformat()} for p in s.query(Post).filter_by(neighborhood_id=nid).order_by(Post.created_at.desc()).limit(5)]
+    return result
