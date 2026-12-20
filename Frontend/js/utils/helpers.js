@@ -25,6 +25,11 @@ export function createElement(markup) {
   return template.content.firstElementChild;
 }
 
+// Discussions have no title of their own, so the first sentence is used.
+export function getPostTitle(body) {
+  return (body.split(/[.!?\n]/, 1)[0] || body).slice(0, 90);
+}
+
 export function createCaption(text) {
   const caption = document.createElement('p');
   caption.className = 'caption';

@@ -1,7 +1,6 @@
 import { submitComplaint } from '../api/complaint-api.js';
-import { handleSubmit } from '../utils/forms.js';
-import { getSessionUser } from '../utils/session.js';
-import { openAccountDialog } from './account.js';
+import { handleSubmit, requireText } from '../utils/forms.js';
+import { runSignedIn } from './account.js';
 import { createLocationPicker } from './location-picker.js';
 import { showToast } from './toast.js';
 
@@ -58,19 +57,9 @@ export function createComplaintForm(root, onSubmitted) {
   }
 
   // The form keeps its values, so the report can be sent right after signing in.
-  function askToSignIn() {
-    openAccountDialog('Sign in or create an account to submit a report.');
-  }
-
-  handleSubmit(form, message, async ({ neighborhood_id: neighborhoodId, category, title, description, lat, lon }) => {
-    if (!(await getSessionUser())) {
-      askToSignIn();
-      return;
-    }
-
-    let complaint;
-    try {
-      complaint = await submitComplaint({
+  handleSubmit(form, message, ({ neighborhood_id: neighborhoodId, category, title, description, lat, lon }) =>
+    runSignedIn('Sign in or create an account to submit a report.', async () => {
+      const complaint = await submitComplaint({
         neighborhood_id: Number(neighborhoodId),
         category,
         title: title.trim(),
@@ -78,30 +67,17 @@ export function createComplaintForm(root, onSubmitted) {
         lat: Number(lat),
         lon: Number(lon),
       });
-    } catch (error) {
-      if (error.status === 401) {
-        askToSignIn();
-        return;
-      }
-      throw error;
-    }
+      form.reset();
+      picker.clear();
+      showSelectedArea();
+      message.textContent = 'Report submitted. It is visible to you and authorized reviewers.';
+      showToast('Report submitted.');
+      onSubmitted(complaint);
+    }),
+  );
 
-    form.reset();
-    picker.clear();
-    showSelectedArea();
-    message.textContent = 'Report submitted. It is visible to you and authorized reviewers.';
-    showToast('Report submitted.');
-    onSubmitted(complaint);
-  });
-
-  // Spaces alone do not count as a title or a description.
-  ['title', 'description'].forEach((name) => {
-    const field = form.elements[name];
-    field.addEventListener('input', () => {
-      const isTooShort = field.value.trim().length < field.minLength;
-      field.setCustomValidity(isTooShort && field.value ? `Write at least ${field.minLength} characters.` : '');
-    });
-  });
+  requireText(form.elements.title);
+  requireText(form.elements.description);
   [latInput, lonInput].forEach((input) => input.addEventListener('change', handleCoordinateChange));
   neighborhoodSelect.addEventListener('change', showSelectedArea);
 

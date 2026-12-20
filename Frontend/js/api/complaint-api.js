@@ -1,9 +1,9 @@
 import { countByCategory } from '../utils/helpers.js';
 import { apiClient, ApiError } from './api-client.js';
 import { getMockUser, requireMockUser } from './auth-api.js';
-import { MOCK_NEIGHBORHOODS } from './neighborhood-api.js';
-import { addMockNotice } from './notification-api.js';
+import { MOCK_NEIGHBORHOODS } from './mock-neighborhoods.js';
 import { readMock, writeMock } from './mock-store.js';
+import { addMockNotice } from './notification-api.js';
 
 const DEMO_DESCRIPTION = 'Illustrative report describing a local issue.';
 
@@ -56,6 +56,11 @@ export function getMockComplaints() {
   return getMockRecords().map(({ complaint }) => complaint);
 }
 
+export function getMockPublicReports() {
+  const publicIds = MOCK_PUBLIC_COMPLAINTS.map(({ id }) => id);
+  return getMockComplaints().filter(({ id }) => publicIds.includes(id));
+}
+
 // Staff accounts get every report, residents only their own.
 function getMockVisibleComplaints() {
   const user = getMockUser();
@@ -101,7 +106,7 @@ function updateMockComplaint(id, changes) {
   const savedChanges = readMock('complaint-changes', {});
   writeMock('complaint-changes', { ...savedChanges, [id]: { ...savedChanges[id], ...changes } });
   if (changes.status && changes.status !== complaint.status) {
-    addMockNotice(username, `Your report “${complaint.title}” status changed to ${changes.status}.`);
+    addMockNotice(username, `Your report “${complaint.title}” status changed to ${changes.status}.`, 'complaints');
   }
   return { ...complaint, ...changes };
 }
@@ -142,7 +147,7 @@ export function updateComplaint(id, changes) {
 // which the backend does not send yet; getReportHistory handles both cases.
 export function getPublicReports() {
   return apiClient.get('/map/reports', {
-    mock: () => MOCK_PUBLIC_COMPLAINTS.map(({ lat, lon, category, neighborhood, created_at }) => ({ lat, lon, category, neighborhood, created_at })),
+    mock: () => getMockPublicReports().map(({ lat, lon, category, neighborhood, created_at }) => ({ lat, lon, category, neighborhood, created_at })),
   });
 }
 

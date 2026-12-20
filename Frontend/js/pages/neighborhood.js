@@ -8,6 +8,8 @@ const statusElement = document.getElementById('details-status');
 const content = document.getElementById('details-content');
 const criteriaList = document.getElementById('criteria-list');
 const criterionTemplate = document.getElementById('criterion-template');
+const recentReports = document.getElementById('recent-reports');
+const recentDiscussions = document.getElementById('recent-discussions');
 const fields = Object.fromEntries(
   [...content.querySelectorAll('[data-field]')].map((element) => [element.dataset.field, element]),
 );
@@ -72,6 +74,22 @@ function renderCriteria(scores) {
   criteriaList.replaceChildren(...RATING_CRITERIA.map((criterion) => createCriterionItem(criterion, scores[criterion.key])));
 }
 
+function renderLines(list, lines, emptyText) {
+  list.replaceChildren(
+    ...(lines.length > 0 ? lines : [emptyText]).map((text) => {
+      const item = document.createElement('li');
+      item.textContent = text;
+      return item;
+    }),
+  );
+}
+
+function renderActivity({ recent_reports: reports, discussions }) {
+  const reportLines = reports.map(({ category, status }) => `${category} · ${status}`);
+  renderLines(recentReports, reportLines, 'No public reports.');
+  renderLines(recentDiscussions, discussions.map(({ body }) => body), 'No posts yet.');
+}
+
 async function loadNeighborhood(id) {
   const requestId = ++latestRequestId;
 
@@ -92,6 +110,7 @@ async function loadNeighborhood(id) {
     renderSummary(neighborhood);
     renderHighlights(neighborhood.scores);
     renderCriteria(neighborhood.scores);
+    renderActivity(neighborhood);
     document.title = `${neighborhood.name} quality details · Neighborhoodly`;
     statusElement.hidden = true;
     content.hidden = false;

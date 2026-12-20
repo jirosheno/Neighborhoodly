@@ -7,8 +7,8 @@ import { getSessionUser } from '../utils/session.js';
 import { pageUrl } from '../utils/urls.js';
 import { openAccountDialog } from './account.js';
 
-// Community notices have no page to open yet.
 const TARGET_PAGES = {
+  community: pageUrl('community.html'),
   complaints: pageUrl('complaints.html'),
 };
 

@@ -1,7 +1,8 @@
 import { apiClient } from './api-client.js';
 import { getMockAccounts } from './auth-api.js';
 import { getMockComplaints, getPublicReports } from './complaint-api.js';
-import { MOCK_NEIGHBORHOODS, getNeighborhoodById, getNeighborhoods } from './neighborhood-api.js';
+import { MOCK_NEIGHBORHOODS } from './mock-neighborhoods.js';
+import { getNeighborhoodById, getNeighborhoods } from './neighborhood-api.js';
 
 // The colors the backend uses for its dark and light charts.
 const LIGHT_CHART_COLORS = { '#181b20': '#ffffff', '#d8dde5': '#303640', '#444b56': '#d9dde3' };

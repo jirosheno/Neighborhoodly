@@ -1,3 +1,4 @@
+import { ApiError } from '../api/api-client.js';
 import { DEMO_NOTES, register } from '../api/auth-api.js';
 import { handleSubmit } from '../utils/forms.js';
 import { createElement } from '../utils/helpers.js';
@@ -110,6 +111,22 @@ function createAccountDialog() {
 export function openAccountDialog(text) {
   accountDialog ??= createAccountDialog();
   accountDialog.open(text);
+}
+
+// Runs the action, or opens the account dialog when nobody is signed in any more.
+export async function runSignedIn(text, action) {
+  if (!(await getSessionUser())) {
+    openAccountDialog(text);
+    return;
+  }
+  try {
+    await action();
+  } catch (error) {
+    if (!(error instanceof ApiError) || error.status !== 401) {
+      throw error;
+    }
+    openAccountDialog(text);
+  }
 }
 
 // Opens the account dialog, or signs out when somebody is signed in.

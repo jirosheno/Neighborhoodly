@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Profile · Neighborhoodly</title>
+  <meta name="description" content="Your Neighborhoodly profile, preferences and activity.">
+
+  <script src="../js/theme-init.js"></script>
+  <link rel="stylesheet" href="../css/variables.css">
+  <link rel="stylesheet" href="../css/main.css">
+  <link rel="stylesheet" href="../css/layout.css">
+  <link rel="stylesheet" href="../css/components.css">
+  <link rel="stylesheet" href="../css/pages/profile.css">
+  <link rel="stylesheet" href="../css/resposive.css">
+
+  <script type="module" src="../js/main.js"></script>
+  <script type="module" src="../js/pages/profile.js"></script>
+</head>
+<body>
+  <div data-topbar></div>
+
+  <div class="container">
+    <main>
+      <section class="section" aria-labelledby="profile-title">
+        <div class="section-head">
+          <div>
+            <p class="eyebrow">YOUR NEIGHBORHOODLY</p>
+            <h1 id="profile-title">Profile and preferences</h1>
+          </div>
+        </div>
+
+        <p id="profile-status" class="status" role="status">Loading your profile…</p>
+
+        <div id="profile-content" hidden>
+          <form id="profile-form" class="card form profile-form">
+            <img id="avatar" class="avatar" alt="Profile picture" hidden>
+            <label>Profile picture (PNG, JPEG or WebP, max 2 MB)<input id="avatar-file" type="file" accept="image/png,image/jpeg,image/webp"></label>
+            <label>Full name<input name="name" maxlength="100" autocomplete="name" required></label>
+            <label>Short biography<textarea name="bio" maxlength="500"></textarea></label>
+            <label class="form__check">
+              <input name="public" type="checkbox">
+              <span>Allow my name and biography to appear on my public profile</span>
+            </label>
+            <button class="button" type="submit">Save profile</button>
+            <p class="caption" role="status"></p>
+          </form>
+
+          <div class="card activity">
+            <h2>Your posts and comments</h2>
+            <h3>Posts</h3>
+            <div id="activity-posts"></div>
+            <h3>Comments</h3>
+            <div id="activity-comments"></div>
+          </div>
+          <p class="caption">Seeded accounts, posts and comments are illustrative demo records.</p>
+        </div>
+      </section>
+    </main>
+    <div data-footer></div>
+  </div>
+</body>
+</html>

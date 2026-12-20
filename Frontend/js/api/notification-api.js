@@ -42,10 +42,11 @@ function getMockNotifications() {
 }
 
 // Notices that the backend creates itself, for example when the status of a report changes.
-export function addMockNotice(username, text) {
+// The target is the page that the notice opens: complaints or community.
+export function addMockNotice(username, text, target) {
   const notices = readMock('notices', []);
   const id = MOCK_NOTIFICATIONS.length + notices.length + 1;
-  writeMock('notices', [...notices, { id, username, text, read: false, target: 'complaints' }]);
+  writeMock('notices', [...notices, { id, username, text, read: false, target }]);
 }
 
 function markMockAsRead(ids) {

@@ -93,3 +93,11 @@
   border-radius: 4px;
   background-color: var(--color-primary);
 }
+
+.detail-card__list {
+  margin: 12px 0 22px;
+  padding: 0;
+  line-height: 1.6;
+  list-style: none;
+  overflow-wrap: anywhere;
+}

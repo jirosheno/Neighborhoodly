@@ -1,20 +1,25 @@
+import { getPosts } from '../api/community-api.js';
 import { getStats } from '../api/insights-api.js';
 import { getNeighborhoods, getNeighborhoodById } from '../api/neighborhood-api.js';
 import { startCarousel } from '../components/carousel.js';
 import { createHeatmap } from '../components/heatmap.js';
 import { showIntro } from '../components/intro.js';
+import { createPostPreview } from '../components/post-preview.js';
 import { createScoreCard } from '../components/score-card.js';
 import { renderStats } from '../components/stats.js';
 import { DEFAULT_NEIGHBORHOOD_ID } from '../config.js';
+import { createCaption } from '../utils/helpers.js';
 import { getRatingLevel } from '../utils/rating-criteria.js';
 
 const FEATURED_COUNT = 3;
+const LATEST_POST_COUNT = 2;
 
 const stats = document.getElementById('stats');
 const select = document.getElementById('neighborhood-select');
 const statusElement = document.getElementById('neighborhood-status');
 const card = document.getElementById('neighborhood-card');
 const featured = document.getElementById('featured');
+const latestPosts = document.getElementById('latest-posts');
 const fields = Object.fromEntries(
   [...card.querySelectorAll('[data-field]')].map((element) => [element.dataset.field, element]),
 );
@@ -125,10 +130,25 @@ async function loadStats() {
   }
 }
 
+async function loadLatestPosts() {
+  try {
+    const posts = (await getPosts()).slice(0, LATEST_POST_COUNT);
+    latestPosts.replaceChildren(
+      ...(posts.length > 0 ? posts.map(createPostPreview) : [createCaption('No public discussions yet.')]),
+    );
+  } catch (error) {
+    console.error(error);
+    latestPosts.replaceChildren(createCaption('Could not load the discussions. Please try again later.'));
+  } finally {
+    latestPosts.setAttribute('aria-busy', 'false');
+  }
+}
+
 document.getElementById('today').textContent = new Intl.DateTimeFormat('en', { dateStyle: 'long' }).format(new Date());
 
 showIntro();
 startCarousel(document.getElementById('hero-carousel'));
 loadStats();
 loadNeighborhoods();
+loadLatestPosts();
 createHeatmap(document.getElementById('map-section'));

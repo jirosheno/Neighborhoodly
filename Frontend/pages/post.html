@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Discussion · Neighborhoodly</title>
+  <meta name="description" content="A public neighborhood discussion and its comments.">
+
+  <script src="../js/theme-init.js"></script>
+  <link rel="stylesheet" href="../css/variables.css">
+  <link rel="stylesheet" href="../css/main.css">
+  <link rel="stylesheet" href="../css/layout.css">
+  <link rel="stylesheet" href="../css/components.css">
+  <link rel="stylesheet" href="../css/pages/community.css">
+  <link rel="stylesheet" href="../css/resposive.css">
+
+  <script type="module" src="../js/main.js"></script>
+  <script type="module" src="../js/pages/post.js"></script>
+</head>
+<body>
+  <div data-topbar></div>
+
+  <div class="container">
+    <main>
+      <section class="section post-detail">
+        <a class="text-link" href="community.html">← Back to community</a>
+        <p id="post-status" class="status" role="status">Loading discussion…</p>
+
+        <div id="post-content" hidden>
+          <p class="eyebrow" data-field="topic"></p>
+          <h1 data-field="title"></h1>
+          <article class="post">
+            <small data-field="details"></small>
+            <p class="post__body" data-field="body"></p>
+            <img class="post-image" data-field="image" alt="Image attached to discussion" hidden>
+            <div class="post__actions">
+              <button id="like-button" class="pill" type="button">
+                <svg class="icon" aria-hidden="true"><use href="../assets/icons.svg#heart"></use></svg>
+                <span></span>
+              </button>
+              <span data-field="commentCount"></span>
+              <button id="remove-post" class="text-button" type="button" hidden>Remove</button>
+            </div>
+            <ul id="comment-list" class="comment-list" aria-label="Comments"></ul>
+            <p id="reply-note" class="caption" hidden><span></span> <button class="text-button" type="button">Cancel reply</button></p>
+            <form id="comment-form" class="comment-form">
+              <input name="body" class="filter-input" placeholder="Add a comment or reply…" aria-label="Your comment" maxlength="1000" autocomplete="off" required>
+              <button class="pill" type="submit">Send</button>
+            </form>
+            <p id="comment-message" class="caption" role="status"></p>
+          </article>
+          <p class="caption">Seeded discussions are illustrative demo records, not posts by real residents.</p>
+        </div>
+
+        <template id="comment-template">
+          <li class="comment">
+            <b></b>
+            <span class="comment__target"></span>
+            <span class="comment__body"></span>
+            <button class="text-button" type="button" data-action="reply">Reply</button>
+            <button class="text-button" type="button" data-action="remove">Remove</button>
+          </li>
+        </template>
+      </section>
+    </main>
+    <div data-footer></div>
+  </div>
+</body>
+</html>

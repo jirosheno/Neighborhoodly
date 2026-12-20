@@ -49,7 +49,9 @@ async function request(method, path, { body, mock } = {}) {
 
   const isTokenReused = method !== 'GET' && csrfToken !== null;
   const headers = {};
-  if (body) {
+  // Files are sent as form data, and the browser sets the content type for them.
+  const isFormData = body instanceof FormData;
+  if (body && !isFormData) {
     headers['Content-Type'] = 'application/json';
   }
   if (method !== 'GET') {
@@ -63,7 +65,7 @@ async function request(method, path, { body, mock } = {}) {
       // Sends the session cookie that the signed-in endpoints need.
       credentials: 'include',
       headers,
-      body: body ? JSON.stringify(body) : undefined,
+      body: body && !isFormData ? JSON.stringify(body) : body,
     });
   } catch (error) {
     console.error(error);

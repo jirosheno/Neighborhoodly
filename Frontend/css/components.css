@@ -143,6 +143,11 @@
   color: var(--color-accent);
 }
 
+.form [role="status"]:empty,
+.comment-form + .caption:empty {
+  display: none;
+}
+
 .form .button {
   border: 0;
 }

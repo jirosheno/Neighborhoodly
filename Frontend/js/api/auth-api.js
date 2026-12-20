@@ -24,8 +24,10 @@ export const DEMO_NOTES = USE_MOCK_API
 
 export function getMockAccounts() {
   const blockedIds = readMock('blocked-users', []);
+  const profiles = readMock('profiles', {});
   return [...MOCK_ACCOUNTS, ...readMock('accounts', [])].map((account) => ({
     ...account,
+    ...profiles[account.username],
     active: !blockedIds.includes(account.id),
   }));
 }
@@ -39,6 +41,19 @@ async function createDigest(username, password) {
 export function getMockUser() {
   const username = readMock('session', null);
   return getMockAccounts().find((account) => account.username === username && account.active) ?? null;
+}
+
+// Saves the fields that the signed-in demo user can change: name, bio, public and avatar_url.
+export function saveMockProfile(changes) {
+  const { username } = requireMockUser();
+  const profiles = readMock('profiles', {});
+  writeMock('profiles', { ...profiles, [username]: { ...profiles[username], ...changes } });
+}
+
+// The same fields as the backend, for the signed-in demo user.
+export function getMockProfile() {
+  const { id, name, username, role, bio, public: isPublic, avatar_url } = requireMockUser();
+  return { id, name, username, role, bio, public: isPublic, avatar_url };
 }
 
 // Answers like the backend when the demo user is signed out or has the wrong role.
@@ -88,7 +103,7 @@ async function mockRegister({ name, email, username, password }) {
 // Returns null when nobody is signed in.
 export async function getCurrentUser() {
   try {
-    return await apiClient.get('/auth/me', { mock: () => requireMockUser() });
+    return await apiClient.get('/auth/me', { mock: getMockProfile });
   } catch (error) {
     if (error instanceof ApiError && error.status === 401) {
       return null;

@@ -9,24 +9,27 @@ const NAV_LINKS = [
   { label: 'Explore', href: pageUrl('explore.html') },
   { label: 'Ratings', href: pageUrl('neighborhood.html') },
   { label: 'Facilities', href: pageUrl('facilities.html') },
+  { label: 'Community', href: pageUrl('community.html'), detailHref: pageUrl('post.html') },
   { label: 'Complaints', href: pageUrl('complaints.html') },
   { label: 'Insights', href: pageUrl('insights.html') },
   { label: 'About', href: pageUrl('about.html') },
 ];
+const PROFILE_LINK = { label: 'Profile', href: pageUrl('profile.html') };
 const DASHBOARD_LINK = { label: 'Dashboard', href: pageUrl('municipality-dashboard.html') };
 
 function isCurrentPage(href) {
   return new URL(href).pathname === window.location.pathname;
 }
 
-function createNavItem({ label, href }) {
+// detailHref is a page that opens from this one and belongs to the same menu item.
+function createNavItem({ label, href, detailHref }) {
   const item = document.createElement('li');
   const link = document.createElement('a');
   link.className = 'topbar__link';
   link.href = href;
   link.textContent = label;
 
-  if (isCurrentPage(href)) {
+  if (isCurrentPage(href) || (detailHref && isCurrentPage(detailHref))) {
     link.setAttribute('aria-current', 'page');
   }
 
@@ -34,14 +37,14 @@ function createNavItem({ label, href }) {
   return item;
 }
 
-// Only supervisors and administrators see the dashboard link.
-function createDashboardItem() {
-  const item = createNavItem(DASHBOARD_LINK);
+// A menu item that only some users see. isAllowed gets the signed-in user, or null.
+function createAccountNavItem(link, isAllowed) {
+  const item = createNavItem(link);
   item.hidden = true;
 
   async function update() {
     try {
-      item.hidden = !isStaff(await getSessionUser());
+      item.hidden = !isAllowed(await getSessionUser());
     } catch (error) {
       console.error(error);
       item.hidden = true;
@@ -72,7 +75,11 @@ export function renderTopbar(target) {
 
   const nav = header.querySelector('.topbar__nav');
   const menuButton = header.querySelector('.topbar__menu');
-  nav.append(...NAV_LINKS.map(createNavItem), createDashboardItem());
+  nav.append(
+    ...NAV_LINKS.map(createNavItem),
+    createAccountNavItem(PROFILE_LINK, Boolean),
+    createAccountNavItem(DASHBOARD_LINK, isStaff),
+  );
   menuButton.addEventListener('click', () => {
     const isOpen = nav.classList.toggle('is-open');
     menuButton.setAttribute('aria-expanded', String(isOpen));
