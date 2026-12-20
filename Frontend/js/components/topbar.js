@@ -8,6 +8,7 @@ const NAV_LINKS = [
   { label: 'Ratings', href: pageUrl('neighborhood.html') },
   { label: 'Complaints', href: pageUrl('complaints.html') },
   { label: 'Insights', href: pageUrl('insights.html') },
+  { label: 'Dashboard', href: pageUrl('municipality-dashboard.html') },
 ];
 
 function isCurrentPage(href) {

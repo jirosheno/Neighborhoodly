@@ -3,21 +3,6 @@
   line-height: normal;
 }
 
-.category-card h2 {
-  margin-bottom: 6px;
-  font-size: 19px;
-  line-height: normal;
-  letter-spacing: normal;
-}
-
-.category-card__summary {
-  max-width: none;
-  margin-block: 12px;
-  font-size: 12px;
-  line-height: 1.6;
-  color: var(--color-text-muted);
-}
-
 .section.insights-scores {
   margin-top: 0;
   padding-top: 95px;

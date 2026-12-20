@@ -1,34 +1,23 @@
 import { getPublicReports } from '../api/complaint-api.js';
 import { getQualityChart } from '../api/insights-api.js';
 import { getNeighborhoods } from '../api/neighborhood-api.js';
+import { createCategoryRow } from '../components/category-rows.js';
 import { DEFAULT_NEIGHBORHOOD_ID } from '../config.js';
 import { countByCategory } from '../utils/helpers.js';
-
-// Keeps rare categories visible as a short bar.
-const MIN_BAR_PERCENT = 4;
 
 const neighborhoodFilter = document.getElementById('insights-neighborhood');
 const summary = document.getElementById('category-summary');
 const list = document.getElementById('category-list');
-const rowTemplate = document.getElementById('category-row-template');
 const chart = document.getElementById('quality-chart');
 
 let reports = [];
-
-function createRow({ category, count }, total) {
-  const row = rowTemplate.content.firstElementChild.cloneNode(true);
-  row.querySelector('.category-row__name').textContent = category;
-  row.querySelector('b').style.width = `${Math.max(MIN_BAR_PERCENT, (count / total) * 100)}%`;
-  row.querySelector('strong').textContent = count;
-  return row;
-}
 
 function render() {
   const visible = reports.filter(
     ({ neighborhood }) => !neighborhoodFilter.value || neighborhood === neighborhoodFilter.value,
   );
   const categories = countByCategory(visible);
-  list.replaceChildren(...categories.map((item) => createRow(item, visible.length)));
+  list.replaceChildren(...categories.map((item) => createCategoryRow(item, visible.length)));
 
   if (categories.length === 0) {
     summary.textContent = 'No public reports yet.';
