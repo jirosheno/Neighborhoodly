@@ -60,6 +60,22 @@ class Login(BaseModel):
     username: str
     password: str
 
+class ComplaintIn(BaseModel):
+    neighborhood_id: int = Field(gt=0)
+    category: str = Field(min_length=2, max_length=80)
+    title: str = Field(min_length=3, max_length=150)
+    description: str = Field(min_length=5, max_length=3000)
+    lat: float = Field(ge=-90, le=90)
+    lon: float = Field(ge=-180, le=180)
+
+    @field_validator('category')
+    @classmethod
+    def allowed_category(cls, value):
+        allowed = {'Street lighting', 'Waste and cleanliness', 'Noise', 'Road maintenance', 'Public transportation', 'Traffic and parking', 'Safety', 'Green spaces', 'Public infrastructure', 'Other'}
+        if value not in allowed:
+            raise ValueError('Choose one of the listed complaint categories.')
+        return value
+
 def current(request: Request, s: Session):
     uid = request.session.get('uid')
     u = s.get(User, uid) if uid else None
