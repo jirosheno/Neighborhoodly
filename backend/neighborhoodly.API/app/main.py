@@ -431,6 +431,27 @@ async def upload_image(request: Request, file: UploadFile=File(...), kind: str='
         s.commit()
     return {'url': url}
 
+@app.patch('/api/profile')
+def update_profile(data: ProfileUpdate, request: Request, s: Session=Depends(db), csrf=Depends(check_csrf)):
+    u = current(request, s)
+    u.name, u.bio, u.public = data.name.strip(), data.bio.strip(), data.public
+    s.commit()
+    return {'id': u.id, 'name': u.name, 'username': u.username, 'bio': u.bio, 'public': u.public, 'avatar_url': u.avatar_url}
+
+@app.get('/api/profile/activity')
+def profile_activity(request: Request, s: Session=Depends(db)):
+    u = current(request, s)
+    posts = s.query(Post).filter_by(user_id=u.id).order_by(Post.created_at.desc()).all()
+    comments = s.query(Comment).filter_by(user_id=u.id).order_by(Comment.created_at.desc()).all()
+    reports = s.query(Complaint).filter_by(user_id=u.id).order_by(Complaint.created_at.desc()).all()
+    return {'posts': [{'id': p.id, 'body': p.body, 'category': p.category, 'created_at': p.created_at.isoformat()} for p in posts], 'comments': [{'id': c.id, 'post_id': c.post_id, 'body': c.body, 'created_at': c.created_at.isoformat()} for c in comments], 'complaints': [complaint_json(c, s) for c in reports]}
+
+@app.get('/api/users/{username}')
+def public_profile(username: str, s: Session=Depends(db)):
+    u = s.query(User).filter_by(username=username, active=True).first()
+    if not u or not u.public:
+        raise HTTPException(404, 'Public profile not found.')
+    return {'name': u.name, 'username': u.username, 'bio': u.bio, 'avatar_url': u.avatar_url}
 
 @app.get('/api/neighborhoods')
 def neighborhoods(q: str | None=None, district: str | None=None, min_score: float | None=None, s: Session=Depends(db)):
