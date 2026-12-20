@@ -18,5 +18,7 @@ export function createBaseMap(container, unavailableMessage) {
     minZoom: 3,
     detectRetina: true,
   }).addTo(map);
+  // The map can change size with the content next to it.
+  new ResizeObserver(() => map.invalidateSize()).observe(container);
   return map;
 }

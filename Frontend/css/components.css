@@ -77,14 +77,78 @@
 }
 
 .filter-select,
-.filter-input {
+.filter-input,
+.form input,
+.form select,
+.form textarea {
   min-width: 0;
-  max-width: 190px;
   padding: 11px 13px;
   border: var(--border-width) solid var(--color-border);
   border-radius: var(--radius-md);
   background-color: var(--color-bg);
   font-size: 12px;
+}
+
+.filter-select,
+.filter-input {
+  max-width: 190px;
+}
+
+.form {
+  display: grid;
+  gap: 13px;
+}
+
+.form label {
+  display: grid;
+  gap: 7px;
+  font-size: 12px;
+  color: var(--color-text-muted);
+}
+
+.form input,
+.form select,
+.form textarea {
+  color: var(--color-text);
+}
+
+.form textarea {
+  min-height: 86px;
+  resize: vertical;
+}
+
+.form__row {
+  display: flex;
+  gap: 10px;
+}
+
+.form__row label {
+  flex: 1;
+  min-width: 0;
+}
+
+.form .form__check {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+}
+
+.form__check input {
+  flex: none;
+  accent-color: var(--color-primary);
+}
+
+.form__check a {
+  color: var(--color-accent);
+}
+
+.form .button {
+  border: 0;
+}
+
+.button:disabled {
+  cursor: progress;
+  opacity: 0.6;
 }
 
 .status {
@@ -382,6 +446,50 @@
   font: 13.3333px Arial, sans-serif;
 }
 
+.account-button {
+  display: inline-flex;
+  align-items: center;
+}
+
+.account-button .icon {
+  display: none;
+  width: 17px;
+  height: 17px;
+}
+
+.account-button span {
+  max-width: 120px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* Keeps its place in the topbar until the session is known. */
+.account-button:disabled {
+  visibility: hidden;
+}
+
+.toast {
+  position: fixed;
+  bottom: 24px;
+  left: 50%;
+  z-index: 1200;
+  padding: 12px 18px;
+  border: var(--border-width) solid var(--color-border);
+  border-radius: 24px;
+  background-color: var(--color-surface);
+  box-shadow: var(--shadow-md);
+  opacity: 0;
+  transform: translate(-50%, 18px);
+  transition: 0.2s;
+  pointer-events: none;
+}
+
+.toast.is-visible {
+  opacity: 1;
+  transform: translate(-50%, 0);
+}
+
 .dialog {
   width: min(460px, calc(100vw - 24px));
   max-height: 90vh;
@@ -405,6 +513,19 @@
   margin-block: 17.55px;
   font-family: var(--font-family-base);
   font-size: 17.55px;
+}
+
+.account-dialog h2 {
+  margin: 0 0 16px;
+  font-family: var(--font-family-heading);
+  font-size: 28px;
+}
+
+.account-dialog__close {
+  position: absolute;
+  top: 14px;
+  right: 14px;
+  font-size: 20px;
 }
 
 .notification-row {

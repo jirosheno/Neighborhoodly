@@ -1,5 +1,6 @@
 import { API_BASE_URL, USE_MOCK_API, MOCK_DELAY_MS } from '../config.js';
 
+// The message is written for the user and can be shown on the page.
 export class ApiError extends Error {
   constructor(message, status) {
     super(message);
@@ -14,12 +15,26 @@ function wait(ms) {
 
 let csrfToken = null;
 
+export function resetCsrfToken() {
+  csrfToken = null;
+}
+
 // The backend rejects changes that do not carry the session's CSRF token.
 async function getCsrfToken() {
   if (!csrfToken) {
     csrfToken = (await request('GET', '/auth/csrf')).csrf_token;
   }
   return csrfToken;
+}
+
+// The backend explains errors as { detail: "..." }, or as a list when a field is not valid.
+async function readErrorMessage(response) {
+  const detail = await response.json().then((result) => result.detail, () => null);
+  if (Array.isArray(detail) && detail.length > 0) {
+    const { loc, msg } = detail[0];
+    return `${loc.at(-1)}: ${msg}`;
+  }
+  return typeof detail === 'string' ? detail : 'Request failed. Please try again later.';
 }
 
 async function request(method, path, { body, mock } = {}) {
@@ -32,6 +47,7 @@ async function request(method, path, { body, mock } = {}) {
     return structuredClone(await mock(body));
   }
 
+  const isTokenReused = method !== 'GET' && csrfToken !== null;
   const headers = {};
   if (body) {
     headers['Content-Type'] = 'application/json';
@@ -40,16 +56,27 @@ async function request(method, path, { body, mock } = {}) {
     headers['X-CSRF-Token'] = await getCsrfToken();
   }
 
-  const response = await fetch(`${API_BASE_URL}${path}`, {
-    method,
-    // Sends the session cookie that the signed-in endpoints need.
-    credentials: 'include',
-    headers,
-    body: body ? JSON.stringify(body) : undefined,
-  });
+  let response;
+  try {
+    response = await fetch(`${API_BASE_URL}${path}`, {
+      method,
+      // Sends the session cookie that the signed-in endpoints need.
+      credentials: 'include',
+      headers,
+      body: body ? JSON.stringify(body) : undefined,
+    });
+  } catch (error) {
+    console.error(error);
+    throw new ApiError('Could not reach the server. Please try again later.', 0);
+  }
 
+  // Signing out in another tab makes the kept token invalid, so the request is sent once more with a new one.
+  if (response.status === 403 && isTokenReused) {
+    resetCsrfToken();
+    return request(method, path, { body });
+  }
   if (!response.ok) {
-    throw new ApiError(`Request failed: ${method} ${path}`, response.status);
+    throw new ApiError(await readErrorMessage(response), response.status);
   }
 
   if (response.status === 204) {

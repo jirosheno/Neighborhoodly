@@ -18,6 +18,13 @@ export function normalizeText(text) {
   return text.toLocaleLowerCase('tr').normalize('NFD').replace(/\p{M}/gu, '').replaceAll('ı', 'i');
 }
 
+// Only for fixed markup. Text from users or the API is added with textContent.
+export function createElement(markup) {
+  const template = document.createElement('template');
+  template.innerHTML = markup.trim();
+  return template.content.firstElementChild;
+}
+
 export function createCaption(text) {
   const caption = document.createElement('p');
   caption.className = 'caption';

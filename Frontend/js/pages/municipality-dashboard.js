@@ -1,5 +1,6 @@
 import { ApiError } from '../api/api-client.js';
 import { getComplaintSummary } from '../api/complaint-api.js';
+import { openAccountDialog } from '../components/account.js';
 import { createCategoryRow } from '../components/bar-rows.js';
 import { STATUS_LABELS, getComplaintStatus } from '../utils/complaint-status.js';
 import { formatDate } from '../utils/formatters.js';
@@ -15,6 +16,9 @@ const distribution = document.getElementById('status-distribution');
 const categoryList = document.getElementById('category-list');
 const complaintList = document.getElementById('complaint-list');
 const rowTemplate = document.getElementById('complaint-row-template');
+
+// Ignores a response that belongs to the previous user.
+let latestRequestId = 0;
 
 function createEmptyMessage(tagName) {
   const message = document.createElement(tagName);
@@ -59,9 +63,21 @@ function renderComplaints(complaints) {
   complaintList.replaceChildren(...(rows.length ? rows : [createEmptyMessage('li')]));
 }
 
-async function init() {
+function showStatus(message, { isError = false } = {}) {
+  statusElement.textContent = message;
+  statusElement.classList.toggle('status--error', isError);
+  statusElement.hidden = false;
+  content.hidden = true;
+}
+
+async function load({ askToSignIn = false } = {}) {
+  const requestId = ++latestRequestId;
+  showStatus('Loading reports…');
   try {
     const summary = await getComplaintSummary();
+    if (requestId !== latestRequestId) {
+      return;
+    }
     renderStats(summary);
     renderDistribution(summary.complaints);
     renderCategories(summary);
@@ -70,10 +86,16 @@ async function init() {
     content.hidden = false;
   } catch (error) {
     console.error(error);
+    if (requestId !== latestRequestId) {
+      return;
+    }
     const accessMessage = error instanceof ApiError ? ERROR_MESSAGES[error.status] : undefined;
-    statusElement.textContent = accessMessage ?? 'Could not load the reports. Please try again later.';
-    statusElement.classList.toggle('status--error', !accessMessage);
+    showStatus(accessMessage ?? 'Could not load the reports. Please try again later.', { isError: !accessMessage });
+    if (askToSignIn && error.status === 401) {
+      openAccountDialog(accessMessage);
+    }
   }
 }
 
-init();
+document.addEventListener('sessionchange', () => load());
+load({ askToSignIn: true });

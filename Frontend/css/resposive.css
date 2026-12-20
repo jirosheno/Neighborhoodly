@@ -1,5 +1,5 @@
 /* The menu needs more room than the page content, so it folds earlier. */
-@media (max-width: 960px) {
+@media (max-width: 1040px) {
   .icon-button.topbar__menu {
     display: inline-flex;
   }
@@ -58,7 +58,7 @@
 
   .filters .filter-select,
   .filters .filter-input {
-    flex: 1;
+    flex: 1 1 130px;
     max-width: none;
   }
 
@@ -72,6 +72,13 @@
 
   .map {
     height: 330px;
+  }
+
+  /* The map comes before the form here, because it fills in the coordinates. */
+  .complaint-layout--form .map {
+    order: -1;
+    height: 330px;
+    min-height: 0;
   }
 
   .stats {
@@ -141,5 +148,40 @@
   .neighborhood-card .rating-badge,
   .detail-card__head .rating-badge {
     justify-self: start;
+  }
+}
+
+/* Only the icon fits next to the other buttons on a phone. */
+@media (max-width: 480px) {
+  .account-button {
+    justify-content: center;
+    width: 36px;
+    height: 36px;
+    padding: 0;
+    border-radius: 50%;
+    background-color: var(--color-surface);
+  }
+
+  .account-button span {
+    display: none;
+  }
+
+  .account-button .icon {
+    display: block;
+  }
+
+  .account-button.is-signed-in {
+    border-color: var(--color-primary);
+    color: var(--color-primary);
+  }
+}
+
+@media (max-width: 340px) {
+  .topbar .brand {
+    font-size: 16px;
+  }
+
+  .topbar__tools {
+    gap: 4px;
   }
 }

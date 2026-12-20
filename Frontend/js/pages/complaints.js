@@ -1,18 +1,24 @@
-import { getCurrentUser } from '../api/auth-api.js';
 import { getComplaints, getPublicReports } from '../api/complaint-api.js';
 import { getNeighborhoods } from '../api/neighborhood-api.js';
+import { createComplaintForm } from '../components/complaint-form.js';
 import { createComplaintMap } from '../components/complaint-map.js';
+import { createCaption } from '../utils/helpers.js';
+import { getSessionUser, isStaff } from '../utils/session.js';
 
 const categoryFilter = document.getElementById('complaint-category');
 const neighborhoodFilter = document.getElementById('complaint-neighborhood');
 const list = document.getElementById('complaint-list');
+const listTitle = document.getElementById('complaint-list-title');
 const rowTemplate = document.getElementById('complaint-row-template');
 const complaintMap = createComplaintMap(document.getElementById('complaint-map'));
+const complaintForm = createComplaintForm(document.getElementById('submit-report'), showNewComplaint);
 
 let complaints = [];
 let publicReports = [];
 // Shown instead of the list while there is nothing to filter.
 let listNotice = 'Loading reports…';
+// Ignores a response that belongs to the previous user.
+let latestRequestId = 0;
 
 function matchesFilters({ category, neighborhood }) {
   return (
@@ -29,19 +35,12 @@ function createRow({ title, neighborhood, category, status }) {
   return row;
 }
 
-function showListMessage(text) {
-  const message = document.createElement('p');
-  message.className = 'caption';
-  message.textContent = text;
-  list.replaceChildren(message);
-}
-
 function renderList() {
   const visible = complaints.filter(matchesFilters);
   if (listNotice) {
-    showListMessage(listNotice);
+    list.replaceChildren(createCaption(listNotice));
   } else if (visible.length === 0) {
-    showListMessage('No reports match these filters yet.');
+    list.replaceChildren(createCaption('No reports match these filters yet.'));
   } else {
     list.replaceChildren(...visible.map(createRow));
   }
@@ -61,23 +60,54 @@ function render() {
 }
 
 async function loadComplaints() {
+  const requestId = ++latestRequestId;
+  let user = null;
+  let result = [];
+  let notice = '';
   try {
-    const user = await getCurrentUser();
-    if (!user) {
-      listNotice = 'Sign in to view report status.';
-      return;
+    user = await getSessionUser();
+    if (user) {
+      result = await getComplaints();
+      notice = result.length === 0 ? 'No reports yet.' : '';
+    } else {
+      notice = 'Sign in to view report status.';
     }
-    complaints = await getComplaints();
-    listNotice = complaints.length === 0 ? 'No reports yet.' : '';
   } catch (error) {
     console.error(error);
-    listNotice = 'Could not load the reports. Please try again later.';
+    notice = 'Could not load the reports. Please try again later.';
   }
+
+  if (requestId === latestRequestId) {
+    complaints = result;
+    listNotice = notice;
+    // Staff accounts receive the reports of every resident.
+    listTitle.textContent = isStaff(user) ? 'All reports' : 'Your reports';
+    list.setAttribute('aria-busy', 'false');
+    render();
+  }
+}
+
+function handleSessionChange() {
+  // The previous user's reports must not stay on the page.
+  complaints = [];
+  listNotice = 'Loading reports…';
+  render();
+  loadComplaints();
+}
+
+// Filters that would hide the new report are cleared.
+function showNewComplaint(complaint) {
+  if (!matchesFilters(complaint)) {
+    categoryFilter.value = '';
+    neighborhoodFilter.value = '';
+  }
+  loadComplaints();
 }
 
 async function loadPublicReports() {
   try {
     publicReports = await getPublicReports();
+    render();
   } catch (error) {
     console.error(error);
   }
@@ -90,19 +120,17 @@ async function loadNeighborhoodOptions() {
       ...neighborhoods.map(({ name, district }) => new Option(`${name} · ${district}`, name)),
     );
     neighborhoodFilter.disabled = false;
+    complaintForm.setNeighborhoods(neighborhoods);
   } catch (error) {
     console.error(error);
   }
 }
 
-async function init() {
-  renderList();
-  categoryFilter.addEventListener('change', render);
-  neighborhoodFilter.addEventListener('change', render);
+categoryFilter.addEventListener('change', render);
+neighborhoodFilter.addEventListener('change', render);
+document.addEventListener('sessionchange', handleSessionChange);
 
-  await Promise.all([loadComplaints(), loadPublicReports(), loadNeighborhoodOptions()]);
-  list.setAttribute('aria-busy', 'false');
-  render();
-}
-
-init();
+renderList();
+loadComplaints();
+loadPublicReports();
+loadNeighborhoodOptions();

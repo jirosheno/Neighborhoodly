@@ -1,11 +1,15 @@
 import { getNeighborhoods } from '../api/neighborhood-api.js';
 import { getNotifications, markAllNotificationsRead, markNotificationRead } from '../api/notification-api.js';
+import { createCaption, createElement } from '../utils/helpers.js';
 import { iconMarkup } from '../utils/icons.js';
 import { describeNotification } from '../utils/notification-text.js';
+import { getSessionUser } from '../utils/session.js';
+import { pageUrl } from '../utils/urls.js';
+import { openAccountDialog } from './account.js';
 
 // Community notices have no page to open yet.
 const TARGET_PAGES = {
-  complaints: new URL('../../pages/complaints.html', import.meta.url).href,
+  complaints: pageUrl('complaints.html'),
 };
 
 const BUTTON_MARKUP = `
@@ -36,12 +40,6 @@ const ROW_MARKUP = `
   </article>
 `;
 
-function createElement(markup) {
-  const template = document.createElement('template');
-  template.innerHTML = markup.trim();
-  return template.content.firstElementChild;
-}
-
 // Adds the dialog to the page and returns the bell button that opens it.
 export function createNotificationsButton() {
   const button = createElement(BUTTON_MARKUP);
@@ -52,12 +50,11 @@ export function createNotificationsButton() {
 
   let notifications = [];
   let areaNames = [];
+  // Ignores a response that belongs to the previous user.
+  let latestRequestId = 0;
 
   function showMessage(text) {
-    const message = document.createElement('p');
-    message.className = 'caption';
-    message.textContent = text;
-    list.replaceChildren(message);
+    list.replaceChildren(createCaption(text));
   }
 
   function createRow({ id, text, read, target }) {
@@ -108,12 +105,18 @@ export function createNotificationsButton() {
   }
 
   async function refresh() {
+    const requestId = ++latestRequestId;
     try {
-      notifications = await getNotifications();
-      render();
+      const result = await getNotifications();
+      if (requestId === latestRequestId) {
+        notifications = result;
+        render();
+      }
     } catch (error) {
       console.error(error);
-      showMessage('Could not load the notifications. Please try again later.');
+      if (requestId === latestRequestId) {
+        showMessage('Could not load the notifications. Please try again later.');
+      }
     }
   }
 
@@ -136,7 +139,20 @@ export function createNotificationsButton() {
     }
   }
 
+  async function isSignedOut() {
+    try {
+      return (await getSessionUser()) === null;
+    } catch (error) {
+      console.error(error);
+      return false;
+    }
+  }
+
   async function open() {
+    if (await isSignedOut()) {
+      openAccountDialog('Sign in to view notifications.');
+      return;
+    }
     dialog.showModal();
     if (areaNames.length === 0) {
       await loadAreaNames();
@@ -147,6 +163,7 @@ export function createNotificationsButton() {
   button.addEventListener('click', open);
   readAllButton.addEventListener('click', () => update(markAllNotificationsRead));
   dialog.querySelector('[data-action="close"]').addEventListener('click', () => dialog.close());
+  document.addEventListener('sessionchange', refresh);
   document.body.append(dialog);
   readAllButton.hidden = true;
   showMessage('Loading notifications…');

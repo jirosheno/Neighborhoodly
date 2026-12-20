@@ -1,5 +1,8 @@
 import { countByCategory } from '../utils/helpers.js';
-import { apiClient } from './api-client.js';
+import { apiClient, ApiError } from './api-client.js';
+import { getMockUser, requireMockUser } from './auth-api.js';
+import { MOCK_NEIGHBORHOODS } from './neighborhood-api.js';
+import { readMock, writeMock } from './mock-store.js';
 
 const DEMO_DESCRIPTION = 'Illustrative report describing a local issue.';
 
@@ -33,36 +36,89 @@ const MOCK_OTHER_COMPLAINTS = [
   { id: 1, neighborhood: 'Kızılay', neighborhood_id: 1, category: 'Noise', title: 'Loud generator behind the shops', description: DEMO_DESCRIPTION, lat: 39.921, lon: 32.8532, status: 'Resolved', priority: 'Low', created_at: '2026-07-21T22:17:34' },
 ];
 
-export const MOCK_ALL_COMPLAINTS = [...MOCK_OWN_COMPLAINTS, ...MOCK_OTHER_COMPLAINTS].sort((a, b) =>
-  b.created_at.localeCompare(a.created_at),
-);
+// The seeded reports are public. Reports sent from the form stay private, as in the backend.
+const MOCK_PUBLIC_COMPLAINTS = [...MOCK_OWN_COMPLAINTS, ...MOCK_OTHER_COMPLAINTS];
+
+const getSubmittedComplaints = () => readMock('complaints', []);
+
+const sortNewestFirst = (complaints) => [...complaints].sort((a, b) => b.created_at.localeCompare(a.created_at));
+
+export function getMockComplaints() {
+  const submitted = getSubmittedComplaints().map(({ complaint }) => complaint);
+  return sortNewestFirst([...submitted, ...MOCK_PUBLIC_COMPLAINTS]);
+}
+
+// Staff accounts get every report, residents only their own.
+function getMockVisibleComplaints() {
+  const user = getMockUser();
+  if (!user) {
+    return [];
+  }
+  if (user.role !== 'resident') {
+    return getMockComplaints();
+  }
+  const submitted = getSubmittedComplaints()
+    .filter(({ username }) => username === user.username)
+    .map(({ complaint }) => complaint);
+  return sortNewestFirst([...submitted, ...(user.username === 'resident' ? MOCK_OWN_COMPLAINTS : [])]);
+}
+
+// Same priority rule as the backend: it rises with the open reports in the neighborhood.
+function createMockComplaint(data) {
+  const { username } = requireMockUser();
+  const neighborhood = MOCK_NEIGHBORHOODS.find(({ id }) => id === data.neighborhood_id);
+  if (!neighborhood) {
+    throw new ApiError('Neighborhood not found.', 404);
+  }
+  const complaints = getMockComplaints();
+  const openCount = complaints.filter(
+    (item) => item.neighborhood_id === neighborhood.id && !['Resolved', 'Rejected'].includes(item.status),
+  ).length;
+  const complaint = {
+    ...data,
+    id: complaints.length + 1,
+    neighborhood: neighborhood.name,
+    status: 'Submitted',
+    priority: openCount >= 10 ? 'Critical' : openCount >= 5 ? 'High' : 'Medium',
+    created_at: new Date().toISOString().slice(0, 19),
+  };
+  writeMock('complaints', [...getSubmittedComplaints(), { username, complaint }]);
+  return complaint;
+}
 
 // Same counting rules as the backend, which leaves rejected reports out of the status counts.
 function createMockSummary() {
-  const countStatus = (...statuses) => MOCK_ALL_COMPLAINTS.filter(({ status }) => statuses.includes(status)).length;
+  requireMockUser('admin', 'supervisor');
+  const complaints = getMockComplaints();
+  const countStatus = (...statuses) => complaints.filter(({ status }) => statuses.includes(status)).length;
   return {
-    total: MOCK_ALL_COMPLAINTS.length,
+    total: complaints.length,
     pending: countStatus('Submitted', 'Under Review'),
     progress: countStatus('In Progress'),
     resolved: countStatus('Resolved'),
-    categories: Object.fromEntries(countByCategory(MOCK_ALL_COMPLAINTS).map(({ category, count }) => [category, count])),
-    complaints: MOCK_ALL_COMPLAINTS,
+    categories: Object.fromEntries(countByCategory(complaints).map(({ category, count }) => [category, count])),
+    complaints,
   };
 }
 
 export function getComplaints() {
-  return apiClient.get('/complaints', { mock: () => MOCK_OWN_COMPLAINTS });
+  return apiClient.get('/complaints', { mock: getMockVisibleComplaints });
+}
+
+// Needs neighborhood_id, category, title, description, lat and lon. Returns the saved report.
+export function submitComplaint(complaint) {
+  return apiClient.post('/complaints', { body: complaint, mock: createMockComplaint });
 }
 
 // Public report locations, available without signing in. The demo data also has created_at,
 // which the backend does not send yet; getReportHistory handles both cases.
 export function getPublicReports() {
   return apiClient.get('/map/reports', {
-    mock: () => MOCK_ALL_COMPLAINTS.map(({ lat, lon, category, neighborhood, created_at }) => ({ lat, lon, category, neighborhood, created_at })),
+    mock: () => MOCK_PUBLIC_COMPLAINTS.map(({ lat, lon, category, neighborhood, created_at }) => ({ lat, lon, category, neighborhood, created_at })),
   });
 }
 
-// Only for supervisors and administrators. The demo data answers as if a supervisor were signed in.
+// Only for supervisors and administrators.
 export function getComplaintSummary() {
   return apiClient.get('/admin/summary', { mock: createMockSummary });
 }

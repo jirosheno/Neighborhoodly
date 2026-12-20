@@ -1,17 +1,18 @@
 import { apiClient } from './api-client.js';
-import { MOCK_ALL_COMPLAINTS, getPublicReports } from './complaint-api.js';
+import { getMockComplaints, getPublicReports } from './complaint-api.js';
 import { MOCK_NEIGHBORHOODS, getNeighborhoodById, getNeighborhoods } from './neighborhood-api.js';
 
 // The colors the backend uses for its dark and light charts.
 const LIGHT_CHART_COLORS = { '#181b20': '#ffffff', '#d8dde5': '#303640', '#444b56': '#d9dde3' };
 
 function createMockStats() {
+  const complaints = getMockComplaints();
   const scores = MOCK_NEIGHBORHOODS.map(({ overall }) => overall);
   return {
     neighborhoods: MOCK_NEIGHBORHOODS.length,
     residents: 5,
-    complaints: MOCK_ALL_COMPLAINTS.length,
-    resolved: MOCK_ALL_COMPLAINTS.filter(({ status }) => status === 'Resolved').length,
+    complaints: complaints.length,
+    resolved: complaints.filter(({ status }) => status === 'Resolved').length,
     average_score: Math.round((scores.reduce((sum, score) => sum + score, 0) / scores.length) * 10) / 10,
   };
 }

@@ -5,6 +5,20 @@
   gap: 14px;
 }
 
+.complaint-layout--form {
+  align-items: stretch;
+}
+
+.complaint-layout--form .card:hover {
+  transform: none;
+}
+
+.complaint-layout--form .map {
+  height: auto;
+  min-height: 390px;
+  cursor: crosshair;
+}
+
 .report-row {
   display: flex;
   flex-wrap: wrap;
