@@ -129,6 +129,23 @@
     height: 330px;
   }
 
+  .stats {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  .stat:nth-child(2n) {
+    border-right: 0;
+  }
+
+  .stat:nth-child(-n + 2) {
+    border-bottom: var(--border-width) solid var(--color-border);
+  }
+
+  .admin-row {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
   .category-row {
     grid-template-columns: 110px 1fr 25px;
   }

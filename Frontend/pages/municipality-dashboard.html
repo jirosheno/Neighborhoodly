@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Municipality dashboard · Neighborhoodly</title>
+  <meta name="description" content="Overview of submitted complaints and their current status for municipality representatives.">
+
+  <link rel="stylesheet" href="../css/variables.css">
+  <link rel="stylesheet" href="../css/main.css">
+  <link rel="stylesheet" href="../css/layout.css">
+  <link rel="stylesheet" href="../css/components.css">
+  <link rel="stylesheet" href="../css/pages/municipality.css">
+  <link rel="stylesheet" href="../css/resposive.css">
+
+  <script type="module" src="../js/main.js"></script>
+  <script type="module" src="../js/pages/municipality-dashboard.js"></script>
+</head>
+<body>
+  <div data-topbar></div>
+
+  <main class="page">
+    <div class="container">
+      <section class="section dashboard" aria-labelledby="dashboard-title">
+        <div class="section-head">
+          <div>
+            <p class="eyebrow">OPERATIONS</p>
+            <h1 id="dashboard-title">Municipality dashboard</h1>
+          </div>
+        </div>
+
+        <p id="dashboard-status" class="status" role="status">Loading reports…</p>
+
+        <div id="dashboard-content" hidden>
+          <dl class="stats">
+            <div class="stat">
+              <dt>Total reports</dt>
+              <dd data-stat="total"></dd>
+            </div>
+            <div class="stat">
+              <dt>New</dt>
+              <dd data-stat="pending"></dd>
+            </div>
+            <div class="stat">
+              <dt>In Progress</dt>
+              <dd data-stat="progress"></dd>
+            </div>
+            <div class="stat">
+              <dt>Resolved</dt>
+              <dd data-stat="resolved"></dd>
+            </div>
+          </dl>
+
+          <div class="card category-card">
+            <h2>Status distribution</h2>
+            <p id="status-distribution" class="category-card__summary"></p>
+            <h2>Reports by category</h2>
+            <ol id="category-list" class="category-list"></ol>
+          </div>
+
+          <ul id="complaint-list" class="admin-list" aria-label="Submitted reports"></ul>
+          <p class="caption">Seeded reports are illustrative demo records, not official municipality data.</p>
+        </div>
+
+        <template id="complaint-row-template">
+          <li class="admin-row">
+            <div>
+              <b></b>
+              <small></small>
+            </div>
+            <span class="admin-row__status">Status <span class="tag"></span></span>
+          </li>
+        </template>
+      </section>
+    </div>
+  </main>
+</body>
+</html>

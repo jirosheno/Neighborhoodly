@@ -44,6 +44,21 @@
   color: var(--color-text-muted);
 }
 
+.category-card h2 {
+  margin-bottom: 6px;
+  font-size: 19px;
+  line-height: normal;
+  letter-spacing: normal;
+}
+
+.category-card__summary {
+  max-width: none;
+  margin-block: 12px;
+  font-size: 12px;
+  line-height: 1.6;
+  color: var(--color-text-muted);
+}
+
 .category-list {
   padding: 0;
   list-style: none;
@@ -283,11 +298,18 @@
   display: inline-block;
 }
 
-.tag--recommendation {
+.tag--recommendation,
+.tag--in-progress {
   background-color: var(--color-accent-soft);
   color: var(--color-accent);
 }
 
+.tag--resolved {
+  background-color: var(--color-success-soft);
+  color: var(--color-success);
+}
+
+.tag--rejected,
 .tag--update {
   background-color: var(--color-surface-raised);
   color: var(--color-text-muted);
