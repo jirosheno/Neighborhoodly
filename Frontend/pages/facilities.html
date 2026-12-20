@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Facilities · Neighborhoodly</title>
+  <meta name="description" content="Parks, libraries, health services and transit stops in Ankara neighborhoods.">
+
+  <script src="../js/theme-init.js"></script>
+  <link rel="stylesheet" href="../css/variables.css">
+  <link rel="stylesheet" href="../css/main.css">
+  <link rel="stylesheet" href="../css/layout.css">
+  <link rel="stylesheet" href="../css/components.css">
+  <link rel="stylesheet" href="../css/resposive.css">
+
+  <script type="module" src="../js/main.js"></script>
+  <script type="module" src="../js/pages/facilities.js"></script>
+</head>
+<body>
+  <div data-topbar></div>
+
+  <div class="container">
+    <main>
+      <section id="facilities" class="section" aria-labelledby="facilities-title">
+        <div class="section-head">
+          <div>
+            <p class="eyebrow">LOCAL PLACES</p>
+            <h1 id="facilities-title">Facilities around the neighborhood</h1>
+          </div>
+          <select id="facility-filter" class="filter-select" aria-label="Filter facilities">
+            <option value="">All types</option>
+            <option>Park</option>
+            <option>Library</option>
+            <option>Health</option>
+            <option>Transit</option>
+          </select>
+        </div>
+        <div id="facility-list" class="cards"></div>
+        <p class="caption">Facility listings are illustrative records. Check the relevant district municipality for current services.</p>
+      </section>
+    </main>
+    <div data-footer></div>
+  </div>
+</body>
+</html>

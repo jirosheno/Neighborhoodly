@@ -1,5 +1,6 @@
 import { getNeighborhoods } from '../api/neighborhood-api.js';
 import { getNotifications, markAllNotificationsRead, markNotificationRead } from '../api/notification-api.js';
+import { iconMarkup } from '../utils/icons.js';
 import { describeNotification } from '../utils/notification-text.js';
 
 // Community notices have no page to open yet.
@@ -9,9 +10,7 @@ const TARGET_PAGES = {
 
 const BUTTON_MARKUP = `
   <button class="icon-button" type="button" title="Notifications" aria-haspopup="dialog">
-    <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-      <path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9M10.3 21a1.94 1.94 0 0 0 3.4 0"/>
-    </svg>
+    ${iconMarkup('bell')}
     <span class="notification-count"></span>
   </button>
 `;

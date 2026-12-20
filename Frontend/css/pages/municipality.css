@@ -1,45 +1,5 @@
-.dashboard {
-  font-size: 15px;
-  line-height: normal;
-}
-
-.dashboard .status {
-  max-width: none;
-}
-
-.stats {
-  display: grid;
-  grid-template-columns: repeat(4, 1fr);
+.dashboard .stats {
   margin-bottom: 20px;
-  border: var(--border-width) solid var(--color-border);
-  border-radius: 14px;
-  background-color: var(--color-surface);
-  overflow: hidden;
-}
-
-.stat {
-  display: flex;
-  flex-direction: column-reverse;
-  justify-content: flex-end;
-  gap: 5px;
-  padding: 21px 22px;
-  border-right: var(--border-width) solid var(--color-border);
-}
-
-.stat:last-child {
-  border-right: 0;
-}
-
-.stat dt {
-  font-size: 11px;
-  line-height: 20px;
-  color: var(--color-text-muted);
-}
-
-.stat dd {
-  font-family: var(--font-family-heading);
-  font-size: 27px;
-  font-weight: var(--font-weight-bold);
 }
 
 .admin-list {

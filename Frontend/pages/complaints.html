@@ -6,6 +6,7 @@
   <title>Complaints · Neighborhoodly</title>
   <meta name="description" content="Browse reported neighborhood problems in Ankara by category and location.">
 
+  <script src="../js/theme-init.js"></script>
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin>
   <link rel="stylesheet" href="../css/variables.css">
   <link rel="stylesheet" href="../css/main.css">
@@ -21,9 +22,9 @@
 <body>
   <div data-topbar></div>
 
-  <main class="page">
-    <div class="container">
-      <section class="section complaints" aria-labelledby="complaints-title">
+  <div class="container">
+    <main>
+      <section class="section" aria-labelledby="complaints-title">
         <div class="section-head">
           <div>
             <p class="eyebrow">MAKE LOCAL ISSUES VISIBLE</p>
@@ -69,7 +70,8 @@
           </article>
         </template>
       </section>
-    </div>
-  </main>
+    </main>
+    <div data-footer></div>
+  </div>
 </body>
 </html>

@@ -1,20 +1,8 @@
-.section.complaints {
-  font-size: 15px;
-  line-height: normal;
-}
-
 .complaint-layout {
   display: grid;
   grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr);
   align-items: start;
   gap: 14px;
-}
-
-.complaint-layout h2 {
-  margin-bottom: 6px;
-  font-size: 19px;
-  line-height: normal;
-  letter-spacing: normal;
 }
 
 .report-row {
@@ -27,29 +15,4 @@
   border-bottom: var(--border-width) solid var(--color-border);
   font-size: 12px;
   overflow-wrap: anywhere;
-}
-
-/* The stacking context keeps Leaflet's layers below the sticky topbar. */
-.map {
-  position: relative;
-  z-index: 0;
-  height: 390px;
-  border: var(--border-width) solid var(--color-border);
-  border-radius: 16px;
-  background-color: var(--color-surface);
-  overflow: hidden;
-}
-
-.map.leaflet-container {
-  font: 12px var(--font-family-base);
-}
-
-.map .leaflet-popup-content-wrapper,
-.map .leaflet-popup-tip {
-  background-color: var(--color-surface-raised);
-  color: var(--color-text);
-}
-
-.map .leaflet-control-attribution {
-  font-size: 9px;
 }

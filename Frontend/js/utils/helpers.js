@@ -1,5 +1,3 @@
-export const RATING_CRITERIA = ['safety', 'cleanliness', 'facilities', 'transportation', 'environment', 'community'];
-
 // Most frequent category first, ties in alphabetical order.
 export function countByCategory(reports) {
   const counts = new Map();
@@ -9,13 +7,20 @@ export function countByCategory(reports) {
     .sort((a, b) => b.count - a.count || a.category.localeCompare(b.category));
 }
 
-// Scores are out of 100.
-export function getRatingLevel(score) {
-  if (score >= 80) {
-    return { key: 'good', label: 'Good' };
-  }
-  if (score >= 60) {
-    return { key: 'fair', label: 'Fair' };
-  }
-  return { key: 'poor', label: 'Poor' };
+// Several categories can share the highest count.
+export function getTopCategories(reports) {
+  const categories = countByCategory(reports);
+  return categories.filter(({ count }) => count === categories[0].count).map(({ category }) => category);
+}
+
+// Lets "kizilay" match "Kızılay".
+export function normalizeText(text) {
+  return text.toLocaleLowerCase('tr').normalize('NFD').replace(/\p{M}/gu, '').replaceAll('ı', 'i');
+}
+
+export function createCaption(text) {
+  const caption = document.createElement('p');
+  caption.className = 'caption';
+  caption.textContent = text;
+  return caption;
 }

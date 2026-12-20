@@ -2,7 +2,6 @@
   color-scheme: dark;
 
   --color-primary: #f28a45;
-  --color-primary-hover: #f5a168;
   --color-primary-soft: #f28a4518;
   --color-accent: #579bee;
   --color-accent-soft: #579bee18;
@@ -24,41 +23,34 @@
 
   --font-family-heading: "Manrope", system-ui, sans-serif;
   --font-family-base: "DM Sans", system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
-  --font-size-xs: 0.75rem;
-  --font-size-sm: 0.875rem;
-  --font-size-base: 1rem;
-  --font-size-lg: 1.125rem;
-  --font-size-xl: 1.5rem;
-  --font-size-2xl: 2rem;
-  --font-size-3xl: 2.75rem;
-  --font-weight-regular: 400;
-  --font-weight-medium: 500;
-  --font-weight-semibold: 600;
-  --font-weight-bold: 700;
-  --line-height-tight: 1.2;
-  --line-height-base: 1.6;
 
-  --space-1: 0.25rem;
-  --space-2: 0.5rem;
-  --space-3: 0.75rem;
-  --space-4: 1rem;
-  --space-5: 1.5rem;
-  --space-6: 2rem;
-  --space-7: 3rem;
-  --space-8: 4rem;
-
-  --radius-sm: 4px;
   --radius-md: 12px;
   --radius-lg: 15px;
-  --radius-full: 999px;
   --border-width: 1px;
-
-  --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.2);
-  --shadow-md: 0 18px 52px rgba(0, 0, 0, 0.27);
+  --shadow-md: 0 18px 52px #0004;
 
   --container-max-width: 1180px;
   --container-padding: 32px;
   --topbar-height: 72px;
+  --section-gap: 95px;
+}
 
-  --transition-fast: 150ms ease;
+:root[data-theme="light"] {
+  color-scheme: light;
+
+  --color-bg: #f3f4f6;
+  --color-surface: #fff;
+  --color-surface-raised: #e9ecf0;
+  --color-border: #d9dde3;
+  --color-text: #181b20;
+  --color-text-muted: #626b78;
+
+  --color-success: #1d7a4a;
+  --color-success-soft: rgba(29, 122, 74, 0.1);
+  --color-warning: #8a5a00;
+  --color-warning-soft: rgba(138, 90, 0, 0.1);
+  --color-danger: #b93a2f;
+  --color-danger-soft: rgba(185, 58, 47, 0.1);
+
+  --shadow-md: 0 18px 52px #18202b12;
 }

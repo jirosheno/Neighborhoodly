@@ -3,9 +3,10 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Quality details · Neighborhoodly</title>
-  <meta name="description" content="Detailed quality ratings, facilities and services for neighborhoods around Kızılay, Ankara.">
+  <title>Neighborhood quality details · Neighborhoodly</title>
+  <meta name="description" content="Detailed quality ratings and facilities for neighborhoods around Kızılay, Ankara.">
 
+  <script src="../js/theme-init.js"></script>
   <link rel="stylesheet" href="../css/variables.css">
   <link rel="stylesheet" href="../css/main.css">
   <link rel="stylesheet" href="../css/layout.css">
@@ -19,62 +20,54 @@
 <body>
   <div data-topbar></div>
 
-  <main class="page">
-    <div class="container">
-      <header class="page-header details-header">
-        <div>
-          <h1 class="page-header__title">Neighborhood quality details</h1>
-          <p class="page-header__subtitle">See how a neighborhood scores on each quality criterion and which facilities it offers.</p>
-        </div>
-
-        <div class="field">
-          <label class="field__label" for="neighborhood-select">Choose a neighborhood</label>
-          <select id="neighborhood-select" class="select" disabled>
+  <div class="container">
+    <main>
+      <section class="section" aria-labelledby="ratings-title">
+        <div class="section-head">
+          <div>
+            <p class="eyebrow">ANKARA · NEIGHBORHOOD INDEX</p>
+            <h1 id="ratings-title">Neighborhood quality details</h1>
+          </div>
+          <select id="neighborhood-select" class="filter-select" aria-label="Choose a neighborhood" disabled>
             <option>Loading…</option>
           </select>
         </div>
-      </header>
 
-      <p id="details-status" class="status" role="status">Loading neighborhood…</p>
+        <p id="details-status" class="status" role="status">Loading neighborhood…</p>
+      </section>
 
       <div id="details-content" class="details-content" hidden>
-        <section class="section card details-summary" aria-label="Selected neighborhood">
-          <div>
-            <p class="eyebrow" data-field="location"></p>
-            <h2 class="details-summary__name" data-field="name"></h2>
-          </div>
-
-          <div class="details-summary__rating">
-            <p class="details-summary__rating-label">Overall rating</p>
+        <article class="detail-card">
+          <div class="detail-card__head">
+            <div>
+              <p class="eyebrow" data-field="location"></p>
+              <h2 data-field="name"></h2>
+              <p data-field="description"></p>
+            </div>
             <div class="rating-badge" data-field="ratingBadge">
-              <p class="rating-badge__score">
-                <span class="rating-badge__value" data-field="overallRating"></span>
-                <span class="rating-badge__scale">/ 100</span>
-              </p>
-              <p class="rating-badge__level" data-field="ratingLevel"></p>
+              <span>Overall rating</span>
+              <span><b class="rating-badge__value" data-field="overallRating"></b> / 100</span>
+              <span class="rating-badge__level" data-field="ratingLevel"></span>
             </div>
           </div>
 
-          <dl class="details-highlights" data-field="highlights">
+          <dl class="detail-card__highlights" data-field="highlights">
             <div>
-              <dt class="stat__label">Strongest</dt>
-              <dd class="details-highlights__value" data-field="strongest"></dd>
+              <dt>Strongest</dt>
+              <dd data-field="strongest"></dd>
             </div>
             <div>
-              <dt class="stat__label">Weakest</dt>
-              <dd class="details-highlights__value" data-field="weakest"></dd>
+              <dt>Weakest</dt>
+              <dd data-field="weakest"></dd>
             </div>
           </dl>
 
-          <p class="demo-note">Ratings are based on demo data and are not official measurements.</p>
-        </section>
+          <h3>Ratings by criterion</h3>
+          <ul id="criteria-list" class="criteria"></ul>
+          <p class="caption">Neighborhood index values are illustrative demo data, not official measurements.</p>
+        </article>
 
-        <section class="section" aria-labelledby="criteria-title">
-          <h2 id="criteria-title" class="section__title">Ratings by criterion</h2>
-          <ul id="criteria-list" class="card criteria-list"></ul>
-        </section>
-
-        <section id="facilities" class="section facilities" aria-labelledby="facilities-title">
+        <section id="facilities" class="section" aria-labelledby="facilities-title">
           <div class="section-head">
             <div>
               <p class="eyebrow">LOCAL PLACES</p>
@@ -90,31 +83,20 @@
           </div>
           <div id="facility-list" class="cards"></div>
           <p class="caption">Facility listings are illustrative records. Check the relevant district municipality for current services.</p>
-
-          <template id="facility-card-template">
-            <article class="card facility-card">
-              <span class="tag"></span>
-              <h3></h3>
-              <p></p>
-            </article>
-          </template>
         </section>
       </div>
-    </div>
-  </main>
 
-  <template id="criterion-template">
-    <li class="criterion">
-      <div class="criterion__info">
-        <h3 class="criterion__name"></h3>
-        <p class="criterion__description"></p>
-      </div>
-      <div class="criterion__track" aria-hidden="true">
-        <div class="criterion__fill"></div>
-      </div>
-      <p class="criterion__score"><span class="criterion__value"></span> / 100</p>
-      <p class="criterion__level"></p>
-    </li>
-  </template>
+      <template id="criterion-template">
+        <li class="criterion">
+          <span class="criterion__name"></span>
+          <span class="level-tag"></span>
+          <b class="criterion__score"></b>
+          <div class="criterion__bar"><i></i></div>
+          <p class="criterion__description"></p>
+        </li>
+      </template>
+    </main>
+    <div data-footer></div>
+  </div>
 </body>
 </html>

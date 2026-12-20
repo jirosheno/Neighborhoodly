@@ -1,6 +1,6 @@
 import { ApiError } from '../api/api-client.js';
 import { getComplaintSummary } from '../api/complaint-api.js';
-import { createCategoryRow } from '../components/category-rows.js';
+import { createCategoryRow } from '../components/bar-rows.js';
 import { STATUS_LABELS, getComplaintStatus } from '../utils/complaint-status.js';
 import { formatDate } from '../utils/formatters.js';
 

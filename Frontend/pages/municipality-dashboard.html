@@ -6,6 +6,7 @@
   <title>Municipality dashboard · Neighborhoodly</title>
   <meta name="description" content="Overview of submitted complaints and their current status for municipality representatives.">
 
+  <script src="../js/theme-init.js"></script>
   <link rel="stylesheet" href="../css/variables.css">
   <link rel="stylesheet" href="../css/main.css">
   <link rel="stylesheet" href="../css/layout.css">
@@ -19,8 +20,8 @@
 <body>
   <div data-topbar></div>
 
-  <main class="page">
-    <div class="container">
+  <div class="container">
+    <main>
       <section class="section dashboard" aria-labelledby="dashboard-title">
         <div class="section-head">
           <div>
@@ -51,9 +52,9 @@
             </div>
           </dl>
 
-          <div class="card category-card">
+          <div class="card">
             <h2>Status distribution</h2>
-            <p id="status-distribution" class="category-card__summary"></p>
+            <p id="status-distribution"></p>
             <h2>Reports by category</h2>
             <ol id="category-list" class="category-list"></ol>
           </div>
@@ -72,7 +73,8 @@
           </li>
         </template>
       </section>
-    </div>
-  </main>
+    </main>
+    <div data-footer></div>
+  </div>
 </body>
 </html>

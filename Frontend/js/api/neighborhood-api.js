@@ -7,7 +7,7 @@ function calculateOverall({ safety, ...others }) {
 }
 
 // Demo records in the same shape as GET /api/neighborhoods, with scores out of 100.
-const MOCK_NEIGHBORHOODS = [
+export const MOCK_NEIGHBORHOODS = [
   {
     id: 1,
     name: 'Kızılay',

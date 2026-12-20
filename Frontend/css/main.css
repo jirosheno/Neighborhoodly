@@ -1,4 +1,4 @@
-@import url("https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@700;800&display=swap");
+@import url("https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap");
 
 *,
 *::before,
@@ -17,11 +17,10 @@ html {
 body {
   min-height: 100vh;
   font-family: var(--font-family-base);
-  font-size: var(--font-size-base);
-  line-height: var(--line-height-base);
+  font-size: 15px;
+  line-height: normal;
   color: var(--color-text);
   background-color: var(--color-bg);
-  -webkit-font-smoothing: antialiased;
 }
 
 img,
@@ -44,20 +43,9 @@ button {
 
 h1,
 h2,
-h3,
-h4 {
+h3 {
   font-family: var(--font-family-heading);
-  line-height: var(--line-height-tight);
-  letter-spacing: -0.02em;
-  font-weight: var(--font-weight-bold);
-}
-
-h1 { font-size: var(--font-size-2xl); }
-h2 { font-size: var(--font-size-xl); }
-h3 { font-size: var(--font-size-lg); }
-
-p {
-  max-width: 70ch;
+  font-weight: 700;
 }
 
 a {
@@ -71,24 +59,7 @@ a:hover {
 
 :focus-visible {
   outline: 2px solid var(--color-primary);
-  outline-offset: 2px;
-}
-
-/* Hidden on screen, still read by screen readers. */
-.visually-hidden {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  padding: 0;
-  margin: -1px;
-  overflow: hidden;
-  clip: rect(0, 0, 0, 0);
-  white-space: nowrap;
-  border: 0;
-}
-
-.text-muted {
-  color: var(--color-text-muted);
+  outline-offset: 3px;
 }
 
 [hidden] {
