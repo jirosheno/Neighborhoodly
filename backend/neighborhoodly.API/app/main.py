@@ -922,3 +922,39 @@ def answer_question(q: str, ns: list[Neighborhood], cs: list[Complaint], s: Sess
     if any(word in q for word in ['neighborhood', 'ankara', 'area', 'district']):
         return 'Neighborhoodly currently covers ' + ', '.join((f'{n.name} ({n.district})' for n in ns)) + '. Scores and reports are illustrative.'
     return "I'm designed to help with Neighborhoodly, including neighborhoods, local services, complaints, community discussions, and area insights. I can't assist with unrelated topics."
+
+@app.get('/api/insights/quality.svg')
+def quality_chart(theme: str='dark', s: Session=Depends(db)):
+    try:
+        import matplotlib
+        matplotlib.use('svg')
+        import matplotlib.pyplot as plt
+        rows = [nd(n) for n in s.query(Neighborhood).all()]
+        bg = '#ffffff' if theme == 'light' else '#181B20'
+        fg = '#303640' if theme == 'light' else '#d8dde5'
+        fig, ax = plt.subplots(figsize=(8, 3.4))
+        fig.patch.set_facecolor(bg)
+        ax.set_facecolor(bg)
+        ax.bar([x['name'] for x in rows], [x['overall'] for x in rows], color='#579BEE')
+        ax.set_ylim(0, 100)
+        ax.set_title('Neighborhood quality comparison · illustrative index', color=fg)
+        ax.tick_params(axis='x', labelrotation=18)
+        ax.tick_params(colors=fg)
+        ax.set_ylabel('Illustrative index / 100', color=fg)
+        ax.spines[:].set_color('#d9dde3' if theme == 'light' else '#444b56')
+        fig.tight_layout()
+        from io import StringIO
+        out = StringIO()
+        fig.savefig(out, format='svg', facecolor=fig.get_facecolor())
+        plt.close(fig)
+        from fastapi.responses import Response
+        return Response(out.getvalue(), media_type='image/svg+xml')
+    except ImportError:
+        raise HTTPException(503, 'Install Matplotlib to generate charts.')
+
+@app.get('/api/rules.pdf')
+def rules_pdf():
+    p = ROOT / 'Rules' / 'community-rules.pdf'
+    if not p.exists():
+        raise HTTPException(404, 'Community rules PDF is not generated yet.')
+    return FileResponse(p, media_type='application/pdf', filename='community-rules.pdf')
