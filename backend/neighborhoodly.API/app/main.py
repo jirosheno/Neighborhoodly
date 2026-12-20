@@ -152,3 +152,7 @@ def map_heatmap(source: str='reports', category: str|None=None, s: Session=Depen
         rows = s.query(Facility).all()
         return [{'lat': f.lat, 'lon': f.lon, 'category': f.kind, 'id': f.id} for f in rows if (not category or f.kind == category) and f.lat is not None and f.lon is not None]
     raise HTTPException(400, 'Map source must be reports or facilities.')
+
+
+def complaint_json(c, s):
+    return {'id': c.id, 'neighborhood': s.get(Neighborhood, c.neighborhood_id).name, 'neighborhood_id': c.neighborhood_id, 'category': c.category, 'title': c.title, 'description': c.description, 'lat': c.lat, 'lon': c.lon, 'status': c.status, 'priority': c.priority, 'created_at': c.created_at.isoformat()}
