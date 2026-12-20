@@ -68,6 +68,12 @@ class ComplaintIn(BaseModel):
     lat: float = Field(ge=-90, le=90)
     lon: float = Field(ge=-180, le=180)
 
+    class PostIn(BaseModel):
+    neighborhood_id: int = Field(gt=0)
+    category: str = Field(default='General', min_length=2, max_length=80)
+    body: str = Field(min_length=1, max_length=2000)
+    image_url: str | None = None
+
     @field_validator('category')
     @classmethod
     def allowed_category(cls, value):
@@ -225,3 +231,33 @@ def update_complaint(cid: int, data: dict, request: Request, s: Session=Depends(
         s.add(Notice(user_id=c.user_id, text=f'Your report “{c.title}” status changed to {c.status}.'))
     s.commit()
     return complaint_json(c, s)
+
+def post_json(p: Post, s: Session):
+    neighborhood = s.get(Neighborhood, p.neighborhood_id)
+    author = s.get(User, p.user_id)
+    return {'id': p.id, 'author': author.username, 'neighborhood': neighborhood.name, 'district': neighborhood.district, 'neighborhood_id': p.neighborhood_id, 'category': p.category, 'body': p.body, 'image_url': p.image_url, 'created_at': p.created_at.isoformat(), 'comments': [{'id': c.id, 'author': s.get(User, c.user_id).username, 'body': c.body, 'parent_id': c.parent_id} for c in s.query(Comment).filter_by(post_id=p.id).order_by(Comment.created_at).all()], 'likes': s.query(Like).filter_by(post_id=p.id).count()}
+
+
+@app.get('/api/community/posts')
+def posts(q: str | None=None, neighborhood_id: int | None=None, district: str | None=None, category: str | None=None, s: Session=Depends(db)):
+    query = s.query(Post).join(Neighborhood, Neighborhood.id == Post.neighborhood_id).join(User, User.id == Post.user_id).order_by(Post.created_at.desc())
+    if neighborhood_id is not None:
+        query = query.filter(Post.neighborhood_id == neighborhood_id)
+    if district:
+        query = query.filter(Neighborhood.district.ilike(district))
+    if category:
+        query = query.filter(Post.category.ilike(category))
+    if q:
+        query = query.filter(Post.body.ilike(f'%{q}%'))
+    rows = query.all()
+    return [post_json(p, s) for p in rows]
+
+@app.post('/api/community/posts')
+def create_post(data: PostIn, request: Request, s: Session=Depends(db), csrf=Depends(check_csrf)):
+    u = current(request, s)
+    if not s.get(Neighborhood, data.neighborhood_id):
+        raise HTTPException(404, 'Neighborhood not found.')
+    p = Post(user_id=u.id, image_url=data.image_url or '', **data.model_dump(exclude={'image_url'}))
+    s.add(p)
+    s.commit()
+    return {'id': p.id}
