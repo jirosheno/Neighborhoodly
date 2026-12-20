@@ -133,3 +133,6 @@ def facilities(neighborhood_id: int | None=None, kind: str | None=None, s: Sessi
     if kind:
         query = query.filter(Facility.kind.ilike(f'%{kind}%'))
     return [{'id': f.id, 'name': f.name, 'kind': f.kind, 'description': f.description, 'neighborhood_id': f.neighborhood_id, 'neighborhood': s.get(Neighborhood, f.neighborhood_id).name, 'lat': f.lat, 'lon': f.lon} for f in query.all()]
+@app.get('/api/stats')
+def stats(s: Session=Depends(db)):
+    return {'neighborhoods': s.query(Neighborhood).count(), 'residents': s.query(User).filter_by(role='resident', active=True).count(), 'complaints': s.query(Complaint).count(), 'resolved': s.query(Complaint).filter_by(status='Resolved').count(), 'average_score': round(sum((nd(n)['overall'] for n in s.query(Neighborhood).all())) / max(s.query(Neighborhood).count(), 1), 1)}
