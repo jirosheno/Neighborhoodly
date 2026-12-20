@@ -453,6 +453,7 @@ def public_profile(username: str, s: Session=Depends(db)):
         raise HTTPException(404, 'Public profile not found.')
     return {'name': u.name, 'username': u.username, 'bio': u.bio, 'avatar_url': u.avatar_url}
 
+
 @app.get('/api/neighborhoods')
 def neighborhoods(q: str | None=None, district: str | None=None, min_score: float | None=None, s: Session=Depends(db)):
     rows = s.query(Neighborhood).all()
@@ -571,6 +572,13 @@ def posts(q: str | None=None, neighborhood_id: int | None=None, district: str | 
     rows = query.all()
     return [post_json(p, s) for p in rows]
 
+@app.get('/api/community/posts/{pid}')
+def post_detail(pid: int, s: Session=Depends(db)):
+    post = s.get(Post, pid)
+    if not post:
+        raise HTTPException(404, 'Post not found.')
+    return post_json(post, s)
+
 @app.post('/api/community/posts')
 def create_post(data: PostIn, request: Request, s: Session=Depends(db), csrf=Depends(check_csrf)):
     u = current(request, s)
@@ -580,3 +588,36 @@ def create_post(data: PostIn, request: Request, s: Session=Depends(db), csrf=Dep
     s.add(p)
     s.commit()
     return {'id': p.id}
+
+@app.post('/api/community/posts/{pid}/comments')
+def comment(pid: int, data: CommentIn, request: Request, s: Session=Depends(db), csrf=Depends(check_csrf)):
+    u = current(request, s)
+    p = s.get(Post, pid)
+    if not p:
+        raise HTTPException(404, 'Post not found.')
+    c = Comment(post_id=pid, user_id=u.id, **data.model_dump())
+    s.add(c)
+    if p.user_id != u.id:
+        s.add(Notice(user_id=p.user_id, text=f'{u.username} commented on your discussion.'))
+    if data.parent_id:
+        parent = s.get(Comment, data.parent_id)
+        if not parent or parent.post_id != pid:
+            raise HTTPException(400, 'Reply must reference a comment on this post.')
+        if parent.user_id != u.id:
+            s.add(Notice(user_id=parent.user_id, text=f'{u.username} replied to your comment.'))
+    s.commit()
+    return {'id': c.id}
+
+@app.post('/api/community/posts/{pid}/like')
+def like(pid: int, request: Request, s: Session=Depends(db), csrf=Depends(check_csrf)):
+    u = current(request, s)
+    if not s.get(Post, pid):
+        raise HTTPException(404, 'Post not found.')
+    existing = s.query(Like).filter_by(post_id=pid, user_id=u.id).first()
+    liked = existing is None
+    if existing:
+        s.delete(existing)
+    else:
+        s.add(Like(post_id=pid, user_id=u.id))
+    s.commit()
+    return {'liked': liked}
