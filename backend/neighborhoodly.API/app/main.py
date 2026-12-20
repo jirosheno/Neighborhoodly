@@ -17,6 +17,131 @@ DB.parent.mkdir(exist_ok=True)
 engine = create_engine(f'sqlite:///{DB.as_posix()}', connect_args={'check_same_thread': False})
 SessionLocal = sessionmaker(bind=engine, expire_on_commit=False)
 pwd = CryptContext(schemes=['bcrypt'], deprecated='auto')
+RULE_VERSION = '1.0'
+
+def utcnow():
+    """Return a naive UTC timestamp for SQLite's timezone-naive DATETIME columns."""
+    return datetime.now(timezone.utc).replace(tzinfo=None)
+
+class Base(DeclarativeBase):
+    pass
+
+class User(Base):
+    __tablename__ = 'users'
+    id: Mapped[int] = mapped_column(primary_key=True)
+    name: Mapped[str] = mapped_column(String(100))
+    email: Mapped[str] = mapped_column(String(200), unique=True)
+    username: Mapped[str] = mapped_column(String(60), unique=True)
+    password_hash: Mapped[str] = mapped_column(String(255))
+    role: Mapped[str] = mapped_column(String(20), default='resident')
+    bio: Mapped[str] = mapped_column(Text, default='')
+    public: Mapped[bool] = mapped_column(Boolean, default=False)
+    active: Mapped[bool] = mapped_column(Boolean, default=True)
+    agreed_at: Mapped[datetime] = mapped_column(DateTime, default=utcnow)
+    avatar_url: Mapped[str] = mapped_column(String(300), default='')
+
+class Neighborhood(Base):
+    __tablename__ = 'neighborhoods'
+    id: Mapped[int] = mapped_column(primary_key=True)
+    name: Mapped[str] = mapped_column(String(100), unique=True)
+    district: Mapped[str] = mapped_column(String(100))
+    description: Mapped[str] = mapped_column(Text)
+    lat: Mapped[float] = mapped_column(Float)
+    lon: Mapped[float] = mapped_column(Float)
+    safety: Mapped[int] = mapped_column(Integer)
+    cleanliness: Mapped[int] = mapped_column(Integer)
+    transport: Mapped[int] = mapped_column(Integer)
+    environment: Mapped[int] = mapped_column(Integer)
+    facilities_score: Mapped[int] = mapped_column(Integer)
+    community: Mapped[int] = mapped_column(Integer)
+
+class Complaint(Base):
+    __tablename__ = 'complaints'
+    id: Mapped[int] = mapped_column(primary_key=True)
+    user_id: Mapped[int] = mapped_column(ForeignKey('users.id'))
+    neighborhood_id: Mapped[int] = mapped_column(ForeignKey('neighborhoods.id'))
+    category: Mapped[str] = mapped_column(String(80))
+    title: Mapped[str] = mapped_column(String(150))
+    description: Mapped[str] = mapped_column(Text)
+    lat: Mapped[float] = mapped_column(Float)
+    lon: Mapped[float] = mapped_column(Float)
+    status: Mapped[str] = mapped_column(String(30), default='Submitted')
+    priority: Mapped[str] = mapped_column(String(20), default='Medium')
+    public_location: Mapped[bool] = mapped_column(Boolean, default=False)
+    created_at: Mapped[datetime] = mapped_column(DateTime, default=utcnow)
+
+class Post(Base):
+    __tablename__ = 'posts'
+    id: Mapped[int] = mapped_column(primary_key=True)
+    user_id: Mapped[int] = mapped_column(ForeignKey('users.id'))
+    neighborhood_id: Mapped[int] = mapped_column(ForeignKey('neighborhoods.id'))
+    category: Mapped[str] = mapped_column(String(80))
+    body: Mapped[str] = mapped_column(Text)
+    image_url: Mapped[str] = mapped_column(String(300), default='')
+    created_at: Mapped[datetime] = mapped_column(DateTime, default=utcnow)
+
+class Comment(Base):
+    __tablename__ = 'comments'
+    id: Mapped[int] = mapped_column(primary_key=True)
+    post_id: Mapped[int] = mapped_column(ForeignKey('posts.id'))
+    user_id: Mapped[int] = mapped_column(ForeignKey('users.id'))
+    parent_id: Mapped[int | None] = mapped_column(ForeignKey('comments.id'), nullable=True)
+    body: Mapped[str] = mapped_column(Text)
+    created_at: Mapped[datetime] = mapped_column(DateTime, default=utcnow)
+
+class Like(Base):
+    __tablename__ = 'likes'
+    id: Mapped[int] = mapped_column(primary_key=True)
+    post_id: Mapped[int] = mapped_column(ForeignKey('posts.id'))
+    user_id: Mapped[int] = mapped_column(ForeignKey('users.id'))
+
+class Notice(Base):
+    __tablename__ = 'notifications'
+    id: Mapped[int] = mapped_column(primary_key=True)
+    user_id: Mapped[int] = mapped_column(ForeignKey('users.id'))
+    text: Mapped[str] = mapped_column(Text)
+    read: Mapped[bool] = mapped_column(Boolean, default=False)
+    created_at: Mapped[datetime] = mapped_column(DateTime, default=utcnow)
+
+class CommunityRulesAcceptance(Base):
+    __tablename__ = 'community_rules_acceptances'
+    id: Mapped[int] = mapped_column(primary_key=True)
+    user_id: Mapped[int] = mapped_column(ForeignKey('users.id'))
+    version: Mapped[str] = mapped_column(String(20))
+    accepted_at: Mapped[datetime] = mapped_column(DateTime, default=utcnow)
+
+class Facility(Base):
+    __tablename__ = 'facilities'
+    id: Mapped[int] = mapped_column(primary_key=True)
+    neighborhood_id: Mapped[int] = mapped_column(ForeignKey('neighborhoods.id'))
+    name: Mapped[str] = mapped_column(String(120))
+    kind: Mapped[str] = mapped_column(String(60))
+    description: Mapped[str] = mapped_column(Text, default='')
+    lat: Mapped[float] = mapped_column(Float)
+    lon: Mapped[float] = mapped_column(Float)
+
+class AssistantConversation(Base):
+    __tablename__ = 'assistant_conversations'
+    id: Mapped[int] = mapped_column(primary_key=True)
+    user_id: Mapped[int] = mapped_column(ForeignKey('users.id'))
+    title: Mapped[str] = mapped_column(String(120), default='Neighborhood question')
+    created_at: Mapped[datetime] = mapped_column(DateTime, default=utcnow)
+    updated_at: Mapped[datetime] = mapped_column(DateTime, default=utcnow)
+
+class AssistantMessage(Base):
+    __tablename__ = 'assistant_messages'
+    id: Mapped[int] = mapped_column(primary_key=True)
+    conversation_id: Mapped[int] = mapped_column(ForeignKey('assistant_conversations.id'))
+    role: Mapped[str] = mapped_column(String(20))
+    content: Mapped[str] = mapped_column(Text)
+    created_at: Mapped[datetime] = mapped_column(DateTime, default=utcnow)
+Base.metadata.create_all(engine)
+with engine.begin() as connection:
+    for table, column in [('users', 'avatar_url'), ('posts', 'image_url')]:
+        if column not in {c['name'] for c in inspect(engine).get_columns(table)}:
+            connection.execute(text(f'ALTER TABLE {table} ADD COLUMN {column} VARCHAR(300) NOT NULL DEFAULT \'\''))
+UPLOAD_DIR = Path(os.getenv('NEIGHBORHOODLY_UPLOADS', str(Path(__file__).resolve().parents[1] / 'uploads'))).resolve()
+UPLOAD_DIR.mkdir(exist_ok=True)
 
 def db():
     s = SessionLocal()
@@ -48,9 +173,8 @@ class Register(BaseModel):
     username: str = Field(min_length=3, max_length=60)
     password: str = Field(min_length=10)
     agree: bool
-
-    @field_validator('image_url')
-    @classmethod
+    # @field_validator('image_url')
+    # @classmethod
    
 
 class Login(BaseModel):
@@ -94,7 +218,7 @@ class AssistantIn(BaseModel):
     question: str = Field(min_length=1, max_length=1000)
     conversation_id: int | None = Field(default=None, gt=0)
     language: str = Field(default='en', pattern='^(en|tr)$')
-    
+
 class ProfileUpdate(BaseModel):
     name: str = Field(min_length=1, max_length=100)
     bio: str = Field(default='', max_length=500)
