@@ -51,10 +51,7 @@ class Register(BaseModel):
 
     @field_validator('image_url')
     @classmethod
-    def validate_image_url(cls, value):
-        if value and not value.startswith('/uploads/'):
-            raise ValueError('Post images must use the local upload endpoint.')
-        return value
+   
 
 class Login(BaseModel):
     username: str
@@ -68,12 +65,6 @@ class ComplaintIn(BaseModel):
     lat: float = Field(ge=-90, le=90)
     lon: float = Field(ge=-180, le=180)
 
-    class PostIn(BaseModel):
-    neighborhood_id: int = Field(gt=0)
-    category: str = Field(default='General', min_length=2, max_length=80)
-    body: str = Field(min_length=1, max_length=2000)
-    image_url: str | None = None
-
     @field_validator('category')
     @classmethod
     def allowed_category(cls, value):
@@ -82,6 +73,28 @@ class ComplaintIn(BaseModel):
             raise ValueError('Choose one of the listed complaint categories.')
         return value
 
+class PostIn(BaseModel):
+    neighborhood_id: int = Field(gt=0)
+    category: str = Field(default='General', min_length=2, max_length=80)
+    body: str = Field(min_length=1, max_length=2000)
+    image_url: str | None = None
+
+    @field_validator('image_url')
+    @classmethod
+    def validate_image_url(cls, value):
+        if value and not value.startswith('/uploads/'):
+            raise ValueError('Post images must use the local upload endpoint.')
+        return value
+
+class CommentIn(BaseModel):
+    body: str = Field(min_length=1, max_length=1000)
+    parent_id: int | None = Field(default=None, gt=0)
+
+class AssistantIn(BaseModel):
+    question: str = Field(min_length=1, max_length=1000)
+    conversation_id: int | None = Field(default=None, gt=0)
+    language: str = Field(default='en', pattern='^(en|tr)$')
+    
 class ProfileUpdate(BaseModel):
     name: str = Field(min_length=1, max_length=100)
     bio: str = Field(default='', max_length=500)
@@ -125,7 +138,8 @@ async def upload_image(request: Request, file: UploadFile=File(...), kind: str='
         safe = image.convert('RGB')
         filename = f'{uuid4().hex}.jpg'
         safe.save(UPLOAD_DIR / filename, format='JPEG', quality=88, optimize=True)
-
+    except Exception as exc:
+        raise HTTPException(400, 'Upload a valid PNG, JPEG or WebP image up to 4096 × 4096 pixels.') from exc
     url = f'/uploads/{filename}'
     if kind == 'avatar':
         u = s.get(User, user.id)
