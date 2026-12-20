@@ -80,10 +80,16 @@ class ProfileUpdate(BaseModel):
     name: str = Field(min_length=1, max_length=100)
     bio: str = Field(default='', max_length=500)
     public: bool = False
-    
+
 def current(request: Request, s: Session):
     uid = request.session.get('uid')
     u = s.get(User, uid) if uid else None
+    return u
+
+def role(request, s, *roles):
+    u = current(request, s)
+    if u.role not in roles:
+        raise HTTPException(403, 'Your account cannot perform this action.')
     return u
 
 @app.post('/api/auth/login')
