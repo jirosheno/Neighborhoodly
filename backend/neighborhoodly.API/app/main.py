@@ -205,3 +205,22 @@ def create_complaint(data: ComplaintIn, request: Request, s: Session=Depends(db)
     s.add(c)
     s.commit()
     return complaint_json(c, s)
+
+@app.patch('/api/admin/complaints/{cid}')
+def update_complaint(cid: int, data: dict, request: Request, s: Session=Depends(db), csrf=Depends(check_csrf)):
+    role(request, s, 'admin', 'supervisor')
+    if not data or set(data) - {'status', 'priority'}:
+        raise HTTPException(422, 'Provide a status or priority update.')
+    if ('status' in data and data['status'] not in ['Submitted', 'Under Review', 'In Progress', 'Resolved', 'Rejected']) or ('priority' in data and data['priority'] not in ['Low', 'Medium', 'High', 'Critical']):
+        raise HTTPException(422, 'Choose a valid complaint status and priority.')
+    c = s.get(Complaint, cid)
+    if not c:
+        raise HTTPException(404, 'Complaint not found.')
+    old_status = c.status
+    if 'status' in data and data['status'] in ['Submitted', 'Under Review', 'In Progress', 'Resolved', 'Rejected']:
+        c.status = data['status']
+    if 'priority' in data and data['priority'] in ['Low', 'Medium', 'High', 'Critical']:
+        c.priority = data['priority']
+
+    s.commit()
+    return complaint_json(c, s)
