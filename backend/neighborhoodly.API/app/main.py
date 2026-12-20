@@ -221,6 +221,7 @@ def update_complaint(cid: int, data: dict, request: Request, s: Session=Depends(
         c.status = data['status']
     if 'priority' in data and data['priority'] in ['Low', 'Medium', 'High', 'Critical']:
         c.priority = data['priority']
-
+    if c.status != old_status:
+        s.add(Notice(user_id=c.user_id, text=f'Your report “{c.title}” status changed to {c.status}.'))
     s.commit()
     return complaint_json(c, s)
