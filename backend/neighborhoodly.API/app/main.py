@@ -621,3 +621,29 @@ def like(pid: int, request: Request, s: Session=Depends(db), csrf=Depends(check_
         s.add(Like(post_id=pid, user_id=u.id))
     s.commit()
     return {'liked': liked}
+
+@app.get('/api/notifications')
+def notifications(request: Request, language: str='en', s: Session=Depends(db)):
+    if language not in ('en', 'tr'):
+        raise HTTPException(400, 'Language must be en or tr.')
+    u = current(request, s)
+    rows = s.query(Notice).filter_by(user_id=u.id).order_by(Notice.created_at.desc()).limit(20).all()
+    return [{'id': n.id, 'text': notification_text_tr(n.text) if language == 'tr' else n.text, 'read': n.read, 'target': 'community' if ('commented' in n.text or 'replied' in n.text) else 'complaints'} for n in rows]
+
+@app.post('/api/notifications/{notice_id}/read')
+def read_notification(notice_id: int, request: Request, s: Session=Depends(db), csrf=Depends(check_csrf)):
+    u = current(request, s)
+    notice = s.query(Notice).filter_by(id=notice_id, user_id=u.id).first()
+    if not notice:
+        raise HTTPException(404, 'Notification not found.')
+    notice.read = True
+    s.commit()
+    return {'ok': True}
+
+@app.post('/api/notifications/read')
+def read_notifications(request: Request, s: Session=Depends(db), csrf=Depends(check_csrf)):
+    u = current(request, s)
+    s.query(Notice).filter_by(user_id=u.id, read=False).update({'read': True})
+    s.commit()
+    return {'ok': True}
+
