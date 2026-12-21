@@ -9,7 +9,7 @@
 
 <br>
 
-<img src="Frontend/assets/logo.png" alt="Neighborhoodly Logo" width="180">
+<img src="Frontend/assets/logo.png" alt="Neighborhoodly Logo" width="380">
 
 # Neighborhoodly
 
