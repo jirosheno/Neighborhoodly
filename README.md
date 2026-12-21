@@ -15,7 +15,8 @@
 
 
 
-*A community-focused platform for exploring Ankara neighborhoods, discovering local facilities, visualizing neighborhood information, and connecting with the community.*
+
+# *A community-focused platform for exploring Ankara neighborhoods, discovering local facilities, visualizing neighborhood information, and connecting with the community.*
 
 <br>
 
