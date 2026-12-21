@@ -46,7 +46,7 @@ export const TRANSLATIONS = {
   'Register': 'Kaydol',
   'Back to sign in': 'Girişe dön',
   'Close': 'Kapat',
-  'Ask Neighborhoodly': 'Neighborhoodly’ye sorun',
+  'Ask AI': 'AI’ye sorun',
   'Neighborhoodly AI': 'Neighborhoodly asistanı',
   'New': 'Yeni',
   'Ask about neighborhoods, scores, or reported issues. Answers describe records currently held by this platform.': 'Mahalleler, puanlar veya bildirilen sorunlar hakkında soru sorun. Yanıtlar platformdaki kayıtları açıklar.',

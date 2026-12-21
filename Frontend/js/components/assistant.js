@@ -30,7 +30,7 @@ const MARKUP = `
         <button class="assistant__send" type="submit" aria-label="Send">${iconMarkup('arrow-up')}</button>
       </form>
     </section>
-    <button class="assistant__launch" type="button" aria-expanded="false">${iconMarkup('sparkles')}<span>Ask Neighborhoodly</span></button>
+    <button class="assistant__launch" type="button" aria-expanded="false">${iconMarkup('sparkles')}<span>Ask AI</span></button>
   </aside>
 `;
 const WELCOME = 'Ask about neighborhoods, scores, or reported issues. Answers describe records currently held by this platform.';

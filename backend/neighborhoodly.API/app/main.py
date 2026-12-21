@@ -837,6 +837,20 @@ def assistant_answer_tr(answer: str) -> str:
     # Translate remaining stable prose fragments without changing proper names or user text.
     return answer.replace('Neighborhood index values are illustrative.', 'Mahalle endeks değerleri temsilidir.')
 
+def notification_text_tr(message: str) -> str:
+    import re
+    match = re.fullmatch(r'(.+) commented on your discussion\.', message)
+    if match:
+        return f'{match.group(1)} mahalle sohbetinize yorum yaptı.'
+    match = re.fullmatch(r'(.+) replied to your comment\.', message)
+    if match:
+        return f'{match.group(1)} yorumunuza yanıt verdi.'
+    match = re.fullmatch(r'Your report “(.+)” status changed to (.+)\.', message)
+    if match:
+        status = {'Submitted':'Gönderildi', 'Under Review':'İnceleniyor', 'In Progress':'İşlemde', 'Resolved':'Çözüldü', 'Rejected':'Reddedildi'}.get(match.group(2), match.group(2))
+        return f'“{match.group(1)}” bildiriminizin durumu {status} olarak güncellendi.'
+    return message
+
 def answer_question(q: str, ns: list[Neighborhood], cs: list[Complaint], s: Session) -> str:
     dimensions = {'safety': 'safety', 'cleanliness': 'cleanliness', 'transport': 'transportation', 'environment': 'environment', 'facility': 'facilities', 'community': 'community satisfaction'}
     if any(word in q for word in ['recurring', 'repeat', 'repeated']):

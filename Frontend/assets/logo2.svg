@@ -1,0 +1,69 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 512 512">
+  <defs>
+    <linearGradient id="tile" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#171c25"/>
+      <stop offset=".55" stop-color="#101722"/>
+      <stop offset="1" stop-color="#071b36"/>
+    </linearGradient>
+    <linearGradient id="letter" x1=".15" y1="0" x2=".85" y2="1">
+      <stop offset="0" stop-color="#ffffff"/>
+      <stop offset=".48" stop-color="#e7f1ff"/>
+      <stop offset="1" stop-color="#72adff"/>
+    </linearGradient>
+    <linearGradient id="orbit" x1="0" y1="1" x2="1" y2="0">
+      <stop offset="0" stop-color="#1557e8"/>
+      <stop offset=".55" stop-color="#368cff"/>
+      <stop offset="1" stop-color="#72e2ff"/>
+    </linearGradient>
+    <linearGradient id="pin" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#79e7ff"/>
+      <stop offset="1" stop-color="#1672f5"/>
+    </linearGradient>
+    <filter id="shadow" x="-30%" y="-30%" width="160%" height="160%">
+      <feGaussianBlur in="SourceAlpha" stdDeviation="10"/>
+      <feOffset dy="7"/>
+      <feComponentTransfer><feFuncA type="linear" slope=".42"/></feComponentTransfer>
+      <feMerge><feMergeNode/><feMergeNode in="SourceGraphic"/></feMerge>
+    </filter>
+    <clipPath id="clip"><rect x="18" y="18" width="476" height="476" rx="104"/></clipPath>
+  </defs>
+
+  <!-- The tile itself is part of the mark; the area outside it stays transparent. -->
+  <g clip-path="url(#clip)">
+    <rect x="18" y="18" width="476" height="476" rx="104" fill="url(#tile)"/>
+    <path d="M-30 160 C85 130 105 215 205 176 S350 90 550 145
+             M-10 340 C100 280 150 370 235 320 S390 245 540 310
+             M95 530 C145 405 215 400 260 300 S360 155 440 -20
+             M-10 65 C110 100 170 55 260 90 S420 135 535 70"
+          fill="none" stroke="#7894bb" stroke-opacity=".16" stroke-width="12" stroke-linecap="round"/>
+    <path d="M-25 220 C90 205 115 270 205 235 S360 160 535 210"
+          fill="none" stroke="#8fb5ec" stroke-opacity=".09" stroke-width="3"/>
+    <path d="M55 420 C120 365 175 365 240 335 S385 265 480 280"
+          fill="none" stroke="#8fb5ec" stroke-opacity=".08" stroke-width="3"/>
+
+    <!-- Central letterform -->
+    <path d="M112 370 V145 C112 128 132 118 146 130 L310 300 V143
+             C310 125 324 114 341 114 H360 C376 114 388 126 388 143 V367
+             C388 385 368 395 354 382 L190 211 V370
+             C190 387 178 398 161 398 H140 C124 398 112 386 112 370Z"
+          fill="url(#letter)" filter="url(#shadow)"/>
+
+    <!-- Neighborhood route orbit -->
+    <path d="M53 340 C83 287 172 275 257 268 C347 260 427 225 449 180"
+          fill="none" stroke="#07101f" stroke-opacity=".55" stroke-width="27" stroke-linecap="round"/>
+    <path d="M53 340 C83 287 172 275 257 268 C347 260 427 225 449 180"
+          fill="none" stroke="url(#orbit)" stroke-width="18" stroke-linecap="round"/>
+    <path d="M53 340 C83 287 172 275 257 268 C347 260 427 225 449 180"
+          fill="none" stroke="#a8f0ff" stroke-opacity=".55" stroke-width="2.5" stroke-linecap="round"/>
+
+    <!-- Location marker -->
+    <ellipse cx="407" cy="132" rx="48" ry="13" fill="#147aff" opacity=".15"/>
+    <ellipse cx="407" cy="132" rx="34" ry="8" fill="none" stroke="#2c8cff" stroke-opacity=".65" stroke-width="2"/>
+    <path d="M407 49 C382 49 365 68 365 91 C365 121 407 158 407 158
+             S449 121 449 91 C449 68 432 49 407 49Z"
+          fill="url(#pin)" filter="url(#shadow)"/>
+    <circle cx="407" cy="91" r="13" fill="#102039" stroke="#c4f5ff" stroke-opacity=".5" stroke-width="2"/>
+    <rect x="18.75" y="18.75" width="474.5" height="474.5" rx="103.5"
+          fill="none" stroke="#8ca9d5" stroke-opacity=".2" stroke-width="1.5"/>
+  </g>
+</svg>
