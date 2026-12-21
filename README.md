@@ -1,6 +1,8 @@
 
 <div align="center">
 
+# 📌 Neighborhoodly
+
 ![Python](https://img.shields.io/badge/Python-3.11%2B-3776AB?style=for-the-badge&logo=python&logoColor=white)
 ![FastAPI](https://img.shields.io/badge/FastAPI-Backend-009688?style=for-the-badge&logo=fastapi&logoColor=white)
 ![SQLite](https://img.shields.io/badge/SQLite-Database-003B57?style=for-the-badge&logo=sqlite&logoColor=white)
@@ -11,9 +13,7 @@
 
 <img src="Frontend/assets/logo.png" alt="Neighborhoodly Logo" width="380">
 
-# Neighborhoodly
 
-### Discover. Explore. Connect.
 
 *A community-focused platform for exploring Ankara neighborhoods, discovering local facilities, visualizing neighborhood information, and connecting with the community.*
 
