@@ -43,7 +43,7 @@ The goal is to provide an intuitive environment where users can explore neighbor
 ## ✨ Features
 
 ### 🏙️ Neighborhood Exploration
-- 15 Ankara neighborhood records.
+- Kizlay Ankara neighborhood records.
 - Six-dimension weighted illustrative neighborhood scores.
 - Searchable and filterable neighborhood cards.
 - Detailed neighborhood information panels.
@@ -205,9 +205,9 @@ The application includes seeded demonstration accounts for local testing.
 
 | Role | Username | Password |
 |:---|:---|:---|
-| Administrator | `admin` | `NeighborhoodlyDemo1!` |
-| Supervisor | `supervisor` | `NeighborhoodlyDemo1!` |
-| Resident | `resident` | `NeighborhoodlyDemo1!` |
+| Administrator | `admin` | `demo-password` |
+| Supervisor | `supervisor` | `demo-password` |
+| Resident | `resident` | `demo-password` |
 
 Four additional demonstration residents (`resident2` through `resident5`) use the same local-only demo password.
 
